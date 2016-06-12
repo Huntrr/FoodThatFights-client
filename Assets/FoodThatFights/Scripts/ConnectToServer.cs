@@ -7,13 +7,14 @@ using SocketIO;
 public class ConnectToServer : MonoBehaviour {
 
 	public InputField serverField;
-	public string defaultServer = "localhost:3000";
+	//public string defaultServer = "localhost:3000";
+	public string port = "3000";
 	public Text errorField;
 	public SocketIOComponent socket;
 
 	// Use this for initialization
 	void Start () {
-		serverField.text = defaultServer;
+		serverField.text = Network.player.ipAddress + ":3000";
 	}
 	
 	// Update is called once per frame
