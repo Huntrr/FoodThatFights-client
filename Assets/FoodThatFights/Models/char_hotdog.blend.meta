@@ -16,6 +16,7 @@ ModelImporter:
     100016: Bone_010
     100018: //RootNode
     100020: Sphere_002
+    100022: Bone_011
     400000: Armature
     400002: Bone
     400004: Bone_001
@@ -27,6 +28,7 @@ ModelImporter:
     400016: Bone_010
     400018: //RootNode
     400020: Sphere_002
+    400022: Bone_011
     4300000: Sphere_002
     7400000: Default Take
     9500000: //RootNode

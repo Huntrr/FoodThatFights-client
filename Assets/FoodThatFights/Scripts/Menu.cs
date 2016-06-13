@@ -58,6 +58,7 @@ public class Menu : MonoBehaviour {
 		socket.On ("GOTO LEVEL", socketGotoLevel);
 		socket.On ("GOTO CHAR", socketGotoChar);
 		socket.On ("LEVEL SELECT", socketLevelSelect);
+		socket.On ("START", socketStart);
 
 		UpdateLevels ();
 
@@ -239,6 +240,7 @@ public class Menu : MonoBehaviour {
 		data ["type"] = "GOTO";
 		data ["screen"] = "controller";
 		socket.Emit ("BROADCAST", new JSONObject (data));
+		SceneManager.LoadScene ("ArenaScene");
 	}
 
 	void socketLevelSelect(SocketIOEvent e) {

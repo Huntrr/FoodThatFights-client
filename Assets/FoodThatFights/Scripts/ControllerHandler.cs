@@ -20,10 +20,25 @@ public class ControllerHandler : MonoBehaviour {
 			data["code"] = State.gameCode;
 			socket.Emit("hi, i was just here", new JSONObject(data));
 		});
+
+		socket.On ("CONTROLLER", OnSocketController);
 	}
 	
 	// Update is called once per frame
 	void Update () {
 	
+	}
+
+	void OnSocketController(SocketIOEvent e) {
+		string id = e.data.GetField ("id").str;
+		JSONObject diff = e.data.GetField ("diff");
+		Debug.Log ("controller update from " + id);
+
+		Player p = null;
+		State.players.TryGetValue (id, out p);
+
+		if (p != null) {
+			p.input.UpdateControls (diff);
+		}
 	}
 }

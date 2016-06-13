@@ -21,6 +21,7 @@ public class State
 
 	public static Level level;
 
+	public static Random rnd = new Random();
 
 	static State() {
 		levels.Add ("round", new Level ("Round Table", 0, "round"));
@@ -71,8 +72,7 @@ public class State
 			break;
 
 		case LevelSelection.RANDOM:
-			Random rand = new Random ();
-			return players.ElementAt (rand.Next (0, players.Count)).Value;
+			return players.ElementAt (rnd.Next (0, players.Count)).Value;
 		break;
 		}
 

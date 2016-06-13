@@ -7,6 +7,11 @@ public class Player
 	public bool host;
 	public string slug = "hotdog";
 
+	public PInput input = new PInput();
+	public float stamina;
+	public int lives;
+	public int score;
+
 	public Player (string name, string id, bool host)
 	{
 		this.name = name;
