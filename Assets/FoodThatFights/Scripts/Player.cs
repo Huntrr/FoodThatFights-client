@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 public class Player
 {
@@ -10,8 +11,17 @@ public class Player
 	public PInput input = new PInput();
 	public float stamina = 100;
 	public float maxStamina = 100;
+	public float knockout = 0;
 	public int lives;
 	public int score;
+
+	public void AddStamina(float amnt) {
+		stamina = Math.Min (maxStamina, Math.Max (0, stamina + amnt));
+
+		if (knockout <= 0 && amnt < 0 && stamina == 0) {
+			knockout = State.rnd.Next (3, 8);
+		}
+	}
 
 	public Player (string name, string id, bool host)
 	{

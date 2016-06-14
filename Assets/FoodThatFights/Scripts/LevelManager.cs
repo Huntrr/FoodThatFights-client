@@ -1,11 +1,14 @@
 ﻿using System;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 
 public class LevelManager : MonoBehaviour
 {
 	public LevelLoader levelLoader;
 	public CharacterLoader charLoader;
+	public CondimentLoader condLoader;
 	public GameObject Target;
 
 	public Text winnerText;
@@ -22,6 +25,10 @@ public class LevelManager : MonoBehaviour
 	private GameObject ghost;
 	private GameObject[] ghosts;
 
+	public EscapeLobby el;
+
+	private bool gameOver = false;
+
 	void Start () {
 		mainCamera = GameObject.FindGameObjectWithTag("MainCamera").GetComponent<Camera>();
 
@@ -31,6 +38,10 @@ public class LevelManager : MonoBehaviour
 
 		if (spawns == null) {
 			spawns = GameObject.FindGameObjectsWithTag ("Respawn");
+		}
+
+		if (State.condiments) {
+			condLoader.SpawnCondiments ();
 		}
 
 		// set the camera
@@ -53,6 +64,7 @@ public class LevelManager : MonoBehaviour
 			if (pc != null) {
 				pc.SetPlayer (p);
 				pc.SetCamera (theCamera);
+				pc.SetLevelManager (this);
 			}
 
 			i++;
@@ -81,7 +93,7 @@ public class LevelManager : MonoBehaviour
 	}
 
 	void Update() {
-		if (Input.GetKeyDown(KeyCode.Space))
+		if (Input.GetKeyDown(KeyCode.Space) && !gameOver)
 		{
 			if (Time.timeScale == 1)
 			{
@@ -92,9 +104,13 @@ public class LevelManager : MonoBehaviour
 				Time.timeScale = 1;
 			}
 		}
-
-		if (State.time > 0) {
+			
+		if (State.time > 0 || gameOver) {
 			timeRemaining -= Time.deltaTime;
+
+			if (timeRemaining <= 0) {
+				EndGame ();
+			}
 		} else {
 			timeText.enabled = false;
 		}
@@ -103,7 +119,14 @@ public class LevelManager : MonoBehaviour
 		ghost.transform.position = v;
 
 		for (int i = 0; i < playerObjects.Length; i++) {
-			ghosts [i].transform.position = playerObjects [i].transform.position;
+			if (ghosts [i] != null) {
+				if (!playerObjects [i].GetComponent<PlayerController> ().totallyWasted) {
+					ghosts [i].transform.position = playerObjects [i].transform.position;
+				} else {
+					Destroy (ghosts [i]);
+					ghosts [i] = null;
+				}
+			}
 		}
 
 		UpdateGUI ();
@@ -113,15 +136,20 @@ public class LevelManager : MonoBehaviour
 		Vector3 total = new Vector3 (0f, 0f, 0f);
 
 		for (int i = 0; i < playerObjects.Length; i++) {
-			Transform t = playerObjects [i].transform;
-			total = total + t.position;
+			if (ghosts[i] != null && !playerObjects [i].GetComponent<PlayerController> ().totallyWasted) {
+				Transform t = playerObjects [i].transform;
+				total = total + t.position;
+			}
 		}
 
 		return total / playerObjects.Length;
 	}
 
 	void UpdateGUI() {
-		if (State.time > 0) {
+		if (gameOver) {
+			int seconds = (int)timeRemaining;
+			timeText.text = "Exiting to lobby in " + seconds.ToString () + " second" + (seconds == 1 ? "" : "s");
+		} else if (State.time > 0) {
 			int minutes = (int)(timeRemaining / 60);
 			int seconds = (int)(timeRemaining - 60 * minutes);
 
@@ -130,8 +158,65 @@ public class LevelManager : MonoBehaviour
 			while (s_seconds.Length < 2) {
 				s_seconds = "0" + s_seconds;
 			}
+			while (s_minutes.Length < 1) {
+				s_minutes = "0" + s_minutes;
+			}
+
 			timeText.text = s_minutes + ":" + s_seconds;
+		} 
+	}
+
+	public int PlayersLeft() {
+		int numPlayers = 0;
+		foreach (Player p in State.players.Values) {
+			if (p.lives > 0) {
+				numPlayers++;
+			}
 		}
+
+		return numPlayers;
+	}
+
+	public void EndGame() {
+		if (gameOver) {
+			el.Back ();
+		} else {
+			gameOver = true;
+			timeText.enabled = true;
+			winnerText.enabled = true;
+			timeRemaining = 10f;
+
+			List<Player> winners = GetWinners ();
+			string winnerStr = "";
+			foreach(Player p in winners) {
+				winnerStr = winnerStr + ", " + p.name;
+			}
+
+			if (winners.Count > 0) {
+				winnerText.text = winnerStr.Substring(2) + " wins!";
+			} else {
+				winnerText.text = "Everyone lost!";
+			}
+		}
+	}
+
+	public List<Player> GetWinners() {
+		List<Player> winners = new List<Player>();
+		float highScore = float.NegativeInfinity;
+
+		foreach (Player p in State.players.Values) {
+			highScore = Math.Max (highScore, p.score);
+		}
+
+		foreach (Player p in State.players.Values) {
+			if (p.lives > 0) {
+				if (p.score >= highScore) {
+					winners.Add (p);
+				}
+			}
+		}
+
+		return winners;
 	}
 }
 

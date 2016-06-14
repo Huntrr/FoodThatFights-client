@@ -5,6 +5,12 @@ using UnityEngine.UI;
 public class PlayerController : MonoBehaviour {
 	public Canvas UI;
 
+	protected float REGEN_RATE = 5;
+	protected float JUMP_COST = 15;
+	protected float GRIP_RATE = -8;
+	protected float SPECIAL_RATE = -10;
+	protected float RESPAWN_TIMER = 4;
+
 
 	private Canvas UIObj = null;
 	private Text UIName;
@@ -14,14 +20,26 @@ public class PlayerController : MonoBehaviour {
 
 	protected Camera camera;
 
+	protected int JUMP_STRENGTH = 12500;
+
 	protected Player player;
 	protected PInput pi;
 
 	private GameObject[] respawns;
 
 	protected Rigidbody rb;
+	public bool totallyWasted = false;
+
+	private float respawnTimer = 0;
+	protected bool dead = false;
 
 	float distToGround;
+
+	private LevelManager levelManager;
+
+	public void SetLevelManager(LevelManager m) {
+		levelManager = m;
+	}
 
 	public void SetCamera(Camera c) {
 		camera = c;
@@ -76,33 +94,75 @@ public class PlayerController : MonoBehaviour {
 	}
 		
 	protected virtual void Update() {
-		UILives.text = "\u2665" + player.lives;
-		UIStamina.value = (float) player.stamina / (float) player.maxStamina;
-		UIObj.transform.position = transform.position + Vector3.up * distToGround * 4;
-		if (camera != null) {
-			Vector3 v = camera.transform.position - transform.position;
-			v.x = v.z = 0.0f;
-			UIObj.transform.LookAt (camera.transform.position - v); 
-			UIObj.transform.Rotate (0, 180, 0);
-		}
-
-		if (player.stamina >= 15) {
-			if (pi.GetMagnitude () > 6 && IsGrounded ()) {
-				rb.AddForce (new Vector3 (0, 12500, 0), ForceMode.Acceleration);
-				player.stamina -= 15;
+		if (!dead) {
+			UILives.text = "\u2665" + player.lives;
+			UIStamina.value = (float)player.stamina / (float)player.maxStamina;
+			UIObj.transform.position = transform.position + Vector3.up * distToGround * 4;
+			if (camera != null) {
+				Vector3 v = camera.transform.position - transform.position;
+				v.x = v.z = 0.0f;
+				UIObj.transform.LookAt (camera.transform.position - v); 
+				UIObj.transform.Rotate (0, 180, 0);
 			}
-		}
 
-		player.stamina += 5 * Time.deltaTime;
+			if (player.stamina >= JUMP_COST) {
+				if (pi.GetMagnitude () > 6 && IsGrounded ()) {
+					rb.AddForce (new Vector3 (0, JUMP_STRENGTH, 0), ForceMode.Acceleration);
+					player.AddStamina (-JUMP_COST);
+				}
+			}
 
-		if (player.stamina <= 10) {
-			UIFill.Color (Color.red);
+			if (player.knockout <= 0) {
+				player.AddStamina (REGEN_RATE * Time.deltaTime);
+			} else {
+				player.knockout -= Time.deltaTime;
+
+				if (player.knockout < 0) {
+					player.AddStamina (25);
+				}
+			}
+			
+
+			if (player.stamina <= 10) {
+				UIFill.Color (Color.red);
+			} else if (player.stamina == player.maxStamina) {
+				UIFill.Color (Color.green);
+			} else {
+				UIFill.Color (Color.cyan);
+			}
 		} else {
-			UIFill.Color (Color.cyan);
+			respawnTimer -= Time.deltaTime;
+			if (respawnTimer <= 0) {
+				rb.isKinematic = true;
+				transform.position = GetSpawn ();
+				rb.isKinematic = false;
+				dead = false;
+			}
 		}
 	}
 
 	bool IsGrounded() {
 		return Physics.Raycast (transform.position, -1 * Vector3.up, distToGround + 0.1f);
+	}
+
+	public void KillPlayer() {
+		if (player != null && rb != null && !dead) {
+			player.lives -= 1;
+			player.score--;
+
+			dead = true;
+			if (player.lives <= 0) {
+				player.lives = 0;
+				totallyWasted = true;
+				gameObject.SetActive (false);
+			} else {
+				respawnTimer = RESPAWN_TIMER;
+				rb.isKinematic = true;
+			}
+
+			if (levelManager != null && levelManager.PlayersLeft () <= 1) {
+				levelManager.EndGame ();
+			}
+		}
 	}
 }

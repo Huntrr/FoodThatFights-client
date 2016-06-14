@@ -3,13 +3,16 @@ using System.Collections;
 
 public class CharacterLoader : MonoBehaviour {
 	public GameObject Hotdog;
+	public GameObject Mango;
 
 
 	public GameObject Load(string slug) {
 		switch (slug) {
 		case "hotdog":
 			return Hotdog;
-			break;
+
+		case "mango":
+			return Mango;
 
 		}
 

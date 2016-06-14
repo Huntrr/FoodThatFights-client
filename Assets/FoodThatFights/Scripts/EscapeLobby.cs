@@ -13,11 +13,15 @@ public class EscapeLobby : MonoBehaviour {
 	// Update is called once per frame
 	void Update () {
 		if (Input.GetKeyUp (KeyCode.Escape)) {
-			SceneManager.LoadScene (escapeScene);
-			Dictionary<string, string> data = new Dictionary<string, string>();
-			data ["type"] = "GOTO";
-			data ["screen"] = escapeView;
-			socket.Emit ("BROADCAST", new JSONObject (data));
+			Back ();
 		}
+	}
+
+	public void Back() {
+		SceneManager.LoadScene (escapeScene);
+		Dictionary<string, string> data = new Dictionary<string, string>();
+		data ["type"] = "GOTO";
+		data ["screen"] = escapeView;
+		socket.Emit ("BROADCAST", new JSONObject (data));
 	}
 }
