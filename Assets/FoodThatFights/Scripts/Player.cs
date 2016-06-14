@@ -8,7 +8,8 @@ public class Player
 	public string slug = "hotdog";
 
 	public PInput input = new PInput();
-	public float stamina;
+	public float stamina = 100;
+	public float maxStamina = 100;
 	public int lives;
 	public int score;
 

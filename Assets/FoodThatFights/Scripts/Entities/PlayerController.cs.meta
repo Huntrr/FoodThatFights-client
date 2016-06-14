@@ -1,10 +1,11 @@
 fileFormatVersion: 2
 guid: a0f35523eedec4b1999637c1bbd70aef
-timeCreated: 1465762628
+timeCreated: 1465851451
 licenseType: Free
 MonoImporter:
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - UI: {fileID: 22322778, guid: 85d168ba75d8344bf996b249f2b07e96, type: 2}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

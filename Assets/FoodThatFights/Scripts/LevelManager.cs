@@ -43,13 +43,16 @@ public class LevelManager : MonoBehaviour
 		int i = 0;
 		foreach (Player p in State.players.Values) {
 			p.stamina = 100;
+			p.maxStamina = 100;
 			p.lives = State.stock;
 			p.score = 0;
 
 			playerObjects [i] = (GameObject)Instantiate (charLoader.Load (p.slug));
 			PlayerController pc = playerObjects [i].GetComponent<PlayerController> ();
+			Debug.Log (pc);
 			if (pc != null) {
 				pc.SetPlayer (p);
+				pc.SetCamera (theCamera);
 			}
 
 			i++;

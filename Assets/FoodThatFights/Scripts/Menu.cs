@@ -61,7 +61,7 @@ public class Menu : MonoBehaviour {
 		socket.On ("START", socketStart);
 
 		UpdateLevels ();
-
+		UpdatePlayers ();
 	}
 
 	bool NoHost() {
@@ -245,7 +245,6 @@ public class Menu : MonoBehaviour {
 
 	void socketLevelSelect(SocketIOEvent e) {
 		Debug.Log ("got LEVEL SELECT: " + e.data);
-		string id = e.data.GetField ("id").ToString ().Trim ('"');
 		string slug = e.data.GetField ("slug").ToString ().Trim ('"');
 
 		State.levels.TryGetValue (slug, out State.level);
@@ -258,7 +257,6 @@ public class Menu : MonoBehaviour {
 
 	void socketUpdateOptions(SocketIOEvent e) {
 		Debug.Log ("got OPTION: " + e.data);
-		string id = e.data.GetField ("id").ToString ().Trim ('"');
 		string option = e.data.GetField ("option").ToString ().Trim ('"');
 		string value = e.data.GetField ("value").ToString ().Trim ('"');
 

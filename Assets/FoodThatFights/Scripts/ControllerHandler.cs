@@ -32,7 +32,7 @@ public class ControllerHandler : MonoBehaviour {
 	void OnSocketController(SocketIOEvent e) {
 		string id = e.data.GetField ("id").str;
 		JSONObject diff = e.data.GetField ("diff");
-		Debug.Log ("controller update from " + id);
+		//Debug.Log ("controller update from " + id);
 
 		Player p = null;
 		State.players.TryGetValue (id, out p);
