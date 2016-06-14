@@ -20,29 +20,28 @@ public class HotdogController : PlayerController {
 	protected override void Update() {
 		base.Update ();
 
-		Vector3 rotateAxis = -1 * Vector3.Cross (transform.forward, Vector3.up).normalized;
-		Vector3 forceAxis = 1 * Vector3.Cross (transform.forward, rotateAxis).normalized;
+		if (Camera.current != null) {
+			Vector3 lp = Camera.current.WorldToScreenPoint (left.transform.position);
+			Vector3 rp = Camera.current.WorldToScreenPoint (right.transform.position);
 
-		/*
-		Debug.DrawRay (rbLeft.position, forceAxis * -100, Color.red, 0.1f, true);
-		Debug.DrawRay (rbRight.position, forceAxis * 100, Color.red, 0.1f, true);
-		Debug.DrawRay (rb.position, rotateAxis * -100, Color.red, 0.1f, true);
-		*/
+			Vector3 rotateAxis = -1 * Vector3.Cross (transform.forward, Vector3.up).normalized * (lp.x > rp.x ? -1 : 1);
+			Vector3 forceAxis = 1 * Vector3.Cross (transform.forward, rotateAxis).normalized;
 
-		if (player.stamina >= 10) {
+			if (player.stamina >= 10) {
 
-			Debug.DrawRay (rbRight.position, forceAxis *  pi.GetRotation (PhoneAxis.Y) * 10, Color.red, 0.1f, true);
-			Debug.DrawRay (rbLeft.position, forceAxis * pi.GetRotation (PhoneAxis.Y) * -10, Color.red, 0.1f, true);
-			Debug.DrawRay (rb.position, rotateAxis * pi.GetRotation (PhoneAxis.Y) * 10, Color.red, 0.1f, true);
+				Debug.DrawRay (rbRight.position, forceAxis * pi.GetRotation (PhoneAxis.Y) * 10, Color.red, 0.1f, true);
+				Debug.DrawRay (rbLeft.position, forceAxis * pi.GetRotation (PhoneAxis.Y) * -10, Color.red, 0.1f, true);
+				Debug.DrawRay (rb.position, rotateAxis * pi.GetRotation (PhoneAxis.Y) * 10, Color.red, 0.1f, true);
 
-			rbRight.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * 100000000, ForceMode.Acceleration);
-			rbLeft.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * -100000000, ForceMode.Acceleration);
-			rb.AddTorque (rotateAxis * pi.GetRotation (PhoneAxis.Y) * -100000);
+				rbRight.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * 20000000, ForceMode.Acceleration);
+				rbLeft.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * -20000000, ForceMode.Acceleration);
+				//rb.AddTorque (rotateAxis * pi.GetRotation (PhoneAxis.Y) * -100000);
 
-			//rb.AddForce (Vector3.up * pi.GetRotation (PhoneAxis.Y) * 15);
-			rb.AddTorque (transform.forward * pi.GetRotation (PhoneAxis.X) * 80000, ForceMode.Acceleration);
+				//rb.AddForce (Vector3.up * pi.GetRotation (PhoneAxis.Y) * 15);
+				rb.AddTorque (transform.forward * pi.GetRotation (PhoneAxis.X) * 80000, ForceMode.Acceleration);
+			}
+				
 		}
-
 
 		if (player.stamina >= 10) {
 			if (pi.GetTouch (TouchPosition.LEFT)) {
