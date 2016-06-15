@@ -12,7 +12,7 @@ public class MangoController : PlayerController {
 		grabber = transform.Find ("Left").GetComponent<Grabber> ();
 		rbGrabber = grabber.GetComponent<Rigidbody> ();
 
-		JUMP_STRENGTH = 1;
+		JUMP_STRENGTH = 100000;
 	}
 
 	protected override void Update() {
@@ -26,8 +26,13 @@ public class MangoController : PlayerController {
 				Debug.DrawRay (rb.position, forward * 100, Color.red, 0.01f, true);
 				Debug.DrawRay (rb.position, left * 100, Color.red, 0.01f, true);
 				if (player.stamina > 0) {
-					rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * 0.1f, ForceMode.Acceleration);
-					rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -0.1f, ForceMode.Acceleration);
+					if (!isSpecial) {
+						rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * 100f * Time.deltaTime, ForceMode.Acceleration);
+						rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -100f * Time.deltaTime, ForceMode.Acceleration);
+					} else {
+						rb.AddForce (forward * pi.GetRotation (PhoneAxis.Y) * -100f * Time.deltaTime, ForceMode.Acceleration);
+						rb.AddForce (left * pi.GetRotation (PhoneAxis.X) * -100f * Time.deltaTime, ForceMode.Acceleration);
+					}
 				}
 
 			}
@@ -40,21 +45,22 @@ public class MangoController : PlayerController {
 			}
 
 
+			isSpecial = false;
 			if (player.stamina > 10) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
-					rb.AddForce (Vector3.up * 700);
+					Debug.Log ("!!!");
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
-					rb.AddTorque (transform.right * 1000);
 
-					if (!isSpecial) {
-						rb.MoveRotation (Quaternion.LookRotation (Vector3.left));
+					rb.AddForce (Vector3.up * 150000 * Time.deltaTime);
+
+					if (Vector3.Angle (transform.up, Vector3.up) < 5) {
+						rb.AddTorque (transform.up * 1000000 * Time.deltaTime);
+					} else {
+						rb.AddTorque (Vector3.Cross (transform.up, Vector3.up) * 10000000 * Time.deltaTime);
 					}
+
 					isSpecial = true;
-				} else {
-					isSpecial = false;
 				}
-			} else {
-				isSpecial = false;
 			}
 		}
 	}

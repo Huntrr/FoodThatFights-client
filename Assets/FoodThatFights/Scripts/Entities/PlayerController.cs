@@ -20,7 +20,7 @@ public class PlayerController : MonoBehaviour {
 
 	protected Camera camera;
 
-	protected int JUMP_STRENGTH = 12500;
+	protected int JUMP_STRENGTH = 5000000;
 
 	protected Player player;
 	protected PInput pi;
@@ -107,7 +107,8 @@ public class PlayerController : MonoBehaviour {
 
 			if (player.stamina >= JUMP_COST) {
 				if (pi.GetMagnitude () > 6 && IsGrounded ()) {
-					rb.AddForce (new Vector3 (0, JUMP_STRENGTH, 0), ForceMode.Acceleration);
+					Debug.Log ("JUMP");
+					rb.AddForce (new Vector3 (0, JUMP_STRENGTH, 0) * Time.deltaTime, ForceMode.Acceleration);
 					player.AddStamina (-JUMP_COST);
 				}
 			}
@@ -134,15 +135,16 @@ public class PlayerController : MonoBehaviour {
 			respawnTimer -= Time.deltaTime;
 			if (respawnTimer <= 0) {
 				rb.isKinematic = true;
+				player.stamina = player.maxStamina;
 				transform.position = GetSpawn ();
-				rb.isKinematic = false;
+				Play ();
 				dead = false;
 			}
 		}
 	}
 
 	bool IsGrounded() {
-		return Physics.Raycast (transform.position, -1 * Vector3.up, distToGround + 0.1f);
+		return Physics.Raycast (transform.position, -1 * Vector3.up, distToGround + 0.2f);
 	}
 
 	public void KillPlayer() {
@@ -155,14 +157,35 @@ public class PlayerController : MonoBehaviour {
 				player.lives = 0;
 				totallyWasted = true;
 				gameObject.SetActive (false);
+				Freeze ();
 			} else {
 				respawnTimer = RESPAWN_TIMER;
-				rb.isKinematic = true;
+				Freeze ();
 			}
 
 			if (levelManager != null && levelManager.PlayersLeft () <= 1) {
 				levelManager.EndGame ();
 			}
+		}
+	}
+
+	public void Freeze() {
+		KillVelocity(transform, true);
+	}
+
+	public void Play() {
+		KillVelocity (transform, false);
+	}
+
+	public void KillVelocity(Transform root, bool kinematic) {
+		Rigidbody rb = root.GetComponent<Rigidbody> ();
+		if (rb != null) {
+			rb.velocity = Vector3.zero;
+			rb.isKinematic = kinematic;
+		}
+
+		foreach(Transform child in root) {
+			KillVelocity(child, kinematic);
 		}
 	}
 }
