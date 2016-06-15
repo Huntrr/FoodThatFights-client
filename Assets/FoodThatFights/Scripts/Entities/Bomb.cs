@@ -3,28 +3,52 @@ using System.Collections.Generic;
 
 public class Bomb : MonoBehaviour
 {
-	public float radius = 10f;
-	public float power = 50f;
+	private float radius = 20f;
+	private float power = 10000f;
+
+	public void Start () {
+		var systems = GetComponentsInChildren<ParticleSystem>();
+
+		foreach (ParticleSystem system in systems)
+		{
+			system.Clear();
+			system.Stop ();
+			system.GetComponent<ParticleSystemRenderer> ().enabled = false;
+		}
+	}
 
 	public void Explode() {
-		Vector3 explosionPos = transform.position;
+		Color c = GetComponent<Renderer> ().material.color;
+		c.a = 0f;
+		GetComponent<Renderer> ().material.color = c;
+
+
+		Vector3 explosionPos = GetComponent<Rigidbody>().position;
 		Collider[] colliders = Physics.OverlapSphere(explosionPos, radius);
 		foreach (Collider hit in colliders) {
 			Rigidbody rb = hit.GetComponent<Rigidbody>();
 
-			if (rb != null) {
-				rb.AddExplosionForce (power, explosionPos, radius, 3.0F);
+			if (rb != null && rb != GetComponent<Rigidbody>()) {
+				rb.AddExplosionForce (power, explosionPos, radius, 3.0F, ForceMode.Acceleration);
 			}
 
 		}
 
-		var exp = GetComponent<ParticleSystem>();
-		if (exp != null) {
-			exp.Play ();
-			Destroy (this.gameObject, exp.duration);
-		} else {
-			Destroy (this.gameObject);
+		float multiplier = 1f;
+		float duration = 0;
+		var systems = GetComponentsInChildren<ParticleSystem>();
+		foreach (ParticleSystem system in systems)
+		{
+			system.GetComponent<ParticleSystemRenderer> ().enabled = true;
+			system.startSize *= multiplier;
+			system.startSpeed *= multiplier;
+			system.startLifetime *= Mathf.Lerp(multiplier, 1, 0.5f);
+			system.Clear();
+			system.Play();
+			duration = Mathf.Max (duration, system.duration);
 		}
+			
+		Destroy (this.gameObject, duration);
 	}
 }
 

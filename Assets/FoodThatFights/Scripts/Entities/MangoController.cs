@@ -13,6 +13,7 @@ public class MangoController : PlayerController {
 		rbGrabber = grabber.GetComponent<Rigidbody> ();
 
 		JUMP_STRENGTH = 100000;
+		SPECIAL_RATE = -15;
 	}
 
 	protected override void Update() {

@@ -12,6 +12,12 @@ public class TotController : PlayerController {
 	Bomb BL = null;
 	Bomb BR = null;
 
+	bool centerPressed = false;
+	bool TLpressed = false;
+	bool TRpressed = false;
+	bool BRpressed = false;
+	bool BLpressed = false;
+
 	protected override void Start() {
 		base.Start ();
 
@@ -40,10 +46,61 @@ public class TotController : PlayerController {
 			if (player.stamina > 10) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					// explode all bombs
+					if (!centerPressed) {
+						AttemptExplode (ref TR);
+						AttemptExplode (ref TL);
+						AttemptExplode (ref BR);
+						AttemptExplode (ref BL);
+					}
+					centerPressed = true;
+				} else {
+					centerPressed = false;
 				}
 
+				PlaceOrExplode (ref TR, ref TRpressed, TouchPosition.TOP_RIGHT, TR_prefab);
+				PlaceOrExplode (ref TL, ref TLpressed, TouchPosition.TOP_LEFT, TL_prefab);
+				PlaceOrExplode (ref BR, ref BRpressed, TouchPosition.BOTTOM_RIGHT, BR_prefab);
+				PlaceOrExplode (ref BL, ref BLpressed, TouchPosition.BOTTOM_LEFT, BL_prefab);
+
+
 				// place and explode bombs!!
+			} else {
+				centerPressed = false;
+				BLpressed = false;
+				BRpressed = false;
+				TLpressed = false;
+				TRpressed = false;
 			}
+		}
+	}
+
+	void AttemptExplode(ref Bomb b) {
+		if(b != null) {
+			b.Explode ();
+			b = null;
+		}
+	}
+
+	void PlaceOrExplode(ref Bomb b, ref bool toggle, TouchPosition tp, Bomb prefab) {
+		if (pi.GetTouch (tp)) {
+			if (!toggle) {
+				if (b != null) {
+					b.Explode ();
+					b = null;
+					player.AddStamina (-5);
+				} else {
+					// jump a bit and drop bomb
+					player.AddStamina (-25);
+					if (IsGrounded ()) {
+						b = (Bomb)Instantiate (prefab, rb.position + (Vector3.up * (distToGround + 1f)), Quaternion.Euler (Vector3.up));
+					} else {
+						b = (Bomb)Instantiate (prefab, rb.position - (Vector3.up * (distToGround + 1f)), Quaternion.Euler (Vector3.up));
+					}
+				}
+			}
+			toggle = true;
+		} else {
+			toggle = false;
 		}
 	}
 }

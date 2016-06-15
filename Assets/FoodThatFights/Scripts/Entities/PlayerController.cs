@@ -33,7 +33,7 @@ public class PlayerController : MonoBehaviour {
 	private float respawnTimer = 0;
 	protected bool dead = false;
 
-	float distToGround;
+	protected float distToGround;
 
 	private LevelManager levelManager;
 
@@ -143,7 +143,7 @@ public class PlayerController : MonoBehaviour {
 		}
 	}
 
-	bool IsGrounded() {
+	protected bool IsGrounded() {
 		return Physics.Raycast (transform.position, -1 * Vector3.up, distToGround + 0.2f);
 	}
 
@@ -158,6 +158,10 @@ public class PlayerController : MonoBehaviour {
 				totallyWasted = true;
 				gameObject.SetActive (false);
 				Freeze ();
+
+				if (State.lastLoser == null) {
+					State.lastLoser = player;
+				}
 			} else {
 				respawnTimer = RESPAWN_TIMER;
 				Freeze ();

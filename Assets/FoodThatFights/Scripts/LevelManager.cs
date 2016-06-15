@@ -32,6 +32,9 @@ public class LevelManager : MonoBehaviour
 	void Start () {
 		mainCamera = GameObject.FindGameObjectWithTag("MainCamera").GetComponent<Camera>();
 
+		State.lastLoser = null;
+		State.lastWinner = null;
+
 
 		// spawn level
 		stage = (GameObject)Instantiate (levelLoader.Load(State.level.slug));
@@ -197,6 +200,12 @@ public class LevelManager : MonoBehaviour
 			} else {
 				winnerText.text = "Everyone lost!";
 			}
+
+			if(State.lastLoser == null) {
+				State.lastLoser = GetLoser ();
+			}
+
+			State.lastWinner = winners [0];
 		}
 	}
 
@@ -217,6 +226,22 @@ public class LevelManager : MonoBehaviour
 		}
 
 		return winners;
+	}
+
+	public Player GetLoser() {
+		Player loser = null;
+
+		foreach (Player p in State.players.Values) {
+			if (loser == null) {
+				loser = p;
+			} else {
+				if (p.score < loser.score) {
+					loser = p;
+				}
+			}
+		}
+
+		return loser;
 	}
 }
 
