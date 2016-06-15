@@ -48,7 +48,6 @@ public class MangoController : PlayerController {
 			isSpecial = false;
 			if (player.stamina > 10) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
-					Debug.Log ("!!!");
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 
 					rb.AddForce (Vector3.up * 150000 * Time.deltaTime);

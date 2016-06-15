@@ -4,6 +4,7 @@ using System.Collections;
 public class CharacterLoader : MonoBehaviour {
 	public GameObject Hotdog;
 	public GameObject Mango;
+	public GameObject Tots;
 
 
 	public GameObject Load(string slug) {
@@ -13,6 +14,9 @@ public class CharacterLoader : MonoBehaviour {
 
 		case "mango":
 			return Mango;
+
+		case "tots":
+			return Tots;
 
 		}
 
