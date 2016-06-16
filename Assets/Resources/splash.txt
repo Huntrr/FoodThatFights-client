@@ -10,6 +10,7 @@
 "Does not contain nuts"
 "Manufactured in a factory that processes peanuts"
 "You can use your phone at this dinner table. Take that, Mom!"
-"No spider donuts. No proceeds go to real spiders."
+"No spider donuts. No proceeds go to real spiders. Sorry Muffet."
 "Hand of Galochio not yet implemented"
 "Because sometimes we all like to play with our food"
+"Now with at least four food groups!"

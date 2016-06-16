@@ -36,7 +36,7 @@ public class Grabber : MonoBehaviour
 	}
 
 
-	public void Grip(bool hinged) {
+	public void Grip(bool hinged, float limit = 0) {
 		if (!gripped) {
 			gripped = true;
 
@@ -64,6 +64,25 @@ public class Grabber : MonoBehaviour
 						cj.angularXMotion = ConfigurableJointMotion.Locked;
 						cj.angularYMotion = ConfigurableJointMotion.Locked;
 						cj.angularZMotion = ConfigurableJointMotion.Locked;
+					} else if (limit > 0) {
+						cj.angularXMotion = ConfigurableJointMotion.Limited;
+						cj.angularYMotion = ConfigurableJointMotion.Limited;
+						cj.angularZMotion = ConfigurableJointMotion.Limited;
+
+						SoftJointLimit lim = new SoftJointLimit ();
+						lim.bounciness = 0.1f;
+						lim.limit = limit;
+						lim.contactDistance = 5;
+
+						SoftJointLimit low = new SoftJointLimit ();
+						low.bounciness = 0.1f;
+						low.limit = -limit;
+						low.contactDistance = 5;
+
+						cj.lowAngularXLimit = low;
+						cj.highAngularXLimit = lim;
+						cj.angularZLimit = lim;
+						cj.angularYLimit = lim;
 					}
 					cj.projectionMode = JointProjectionMode.PositionAndRotation;
 					cj.projectionDistance = 0f;

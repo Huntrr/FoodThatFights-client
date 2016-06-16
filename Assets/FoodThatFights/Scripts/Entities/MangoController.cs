@@ -18,7 +18,7 @@ public class MangoController : PlayerController {
 		secondGrabber = transform.Find ("Right").GetComponent<Grabber> ();
 		rbSecondGrabber = secondGrabber.GetComponent<Rigidbody> ();
 
-		JUMP_STRENGTH = 100000;
+		JUMP_STRENGTH = 70000;
 		SPECIAL_RATE = -15;
 		GRIP_RATE = -18;
 	}
@@ -35,11 +35,11 @@ public class MangoController : PlayerController {
 				Debug.DrawRay (rb.position, left * 100, Color.red, 0.01f, true);
 				if (player.stamina > 0) {
 					if (!isSpecial) {
-						rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * 100f * Time.deltaTime, ForceMode.Acceleration);
-						rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -100f * Time.deltaTime, ForceMode.Acceleration);
+						rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * 90f * Time.deltaTime, ForceMode.Acceleration);
+						rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -90f * Time.deltaTime, ForceMode.Acceleration);
 					} else {
-						rb.AddForce (forward * pi.GetRotation (PhoneAxis.Y) * -50f * Time.deltaTime, ForceMode.Acceleration);
-						rb.AddForce (left * pi.GetRotation (PhoneAxis.X) * -50f * Time.deltaTime, ForceMode.Acceleration);
+						rb.AddForce (forward * pi.GetRotation (PhoneAxis.Y) * -75f * Time.deltaTime, ForceMode.Acceleration);
+						rb.AddForce (left * pi.GetRotation (PhoneAxis.X) * -75f * Time.deltaTime, ForceMode.Acceleration);
 					}
 				}
 
@@ -48,12 +48,12 @@ public class MangoController : PlayerController {
 			if (player.stamina >= 3) {
 				if (pi.GetTouch (TouchPosition.LEFT)) {
 					player.AddStamina (GRIP_RATE * Time.deltaTime);
-					grabber.Grip (false);
+					grabber.Grip (true, 15);
 				}
 
 				if (pi.GetTouch (TouchPosition.RIGHT)) {
 					player.AddStamina (GRIP_RATE * Time.deltaTime);
-					secondGrabber.Grip (false);
+					secondGrabber.Grip (true, 15);
 				}
 			}
 
@@ -63,7 +63,7 @@ public class MangoController : PlayerController {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 
-					rb.AddForce (Vector3.up * 150000 * Time.deltaTime);
+					rb.AddForce (Vector3.up * 80000 * Time.deltaTime);
 
 					if (Vector3.Angle (transform.up, Vector3.up) < 5) {
 						rb.AddTorque (transform.up * 10000000 * Time.deltaTime);

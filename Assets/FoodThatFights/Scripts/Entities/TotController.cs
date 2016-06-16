@@ -21,7 +21,7 @@ public class TotController : PlayerController {
 	protected override void Start() {
 		base.Start ();
 
-		JUMP_STRENGTH = 350000;
+		JUMP_STRENGTH = 290000;
 		JUMP_COST = 20;
 	}
 
