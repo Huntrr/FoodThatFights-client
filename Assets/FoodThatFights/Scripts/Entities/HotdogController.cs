@@ -21,6 +21,8 @@ public class HotdogController : PlayerController {
 		rbRight = right.GetComponent<Rigidbody> ();
 
 		ketchup = right.transform.Find ("Ketch").GetComponent<ParticleSystem> ();
+
+		JUMP_STRENGTH = 1500000;
 	}
 
 	protected override void Update() {
@@ -41,11 +43,14 @@ public class HotdogController : PlayerController {
 					Debug.DrawRay (rb.position, rotateAxis * pi.GetRotation (PhoneAxis.Y) * 10, Color.red, 0.1f, true);
 
 					if (!isSpecial || true /* this doesn't work yet so ignore it */) {
-						rbRight.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * 5000000000 * Time.deltaTime, ForceMode.Acceleration);
-						rbLeft.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * -5000000000 * Time.deltaTime, ForceMode.Acceleration);
+						rbRight.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * 6000000000 * Time.deltaTime, ForceMode.Acceleration);
+						rbLeft.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * -6000000000 * Time.deltaTime, ForceMode.Acceleration);
 
 						//rb.AddForce (Vector3.up * pi.GetRotation (PhoneAxis.Y) * 15);
-						rb.AddTorque (transform.forward * pi.GetRotation (PhoneAxis.X) * 180000 * Time.deltaTime, ForceMode.Acceleration);
+						rb.AddTorque (transform.forward * pi.GetRotation (PhoneAxis.X) * 2000000 * Time.deltaTime, ForceMode.Acceleration);
+						rbLeft.AddTorque (transform.forward * pi.GetRotation (PhoneAxis.X) * 2000000 * Time.deltaTime, ForceMode.Acceleration);
+						rbRight.AddTorque (transform.forward * pi.GetRotation (PhoneAxis.X) * 2000000 * Time.deltaTime, ForceMode.Acceleration);
+
 					}
 				}
 				
@@ -70,7 +75,7 @@ public class HotdogController : PlayerController {
 			isSpecial = false;
 			if (player.stamina > 10) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
-					rb.AddForce (transform.forward * 100000 * Time.deltaTime);
+					rb.AddForce (transform.forward * 70000 * Time.deltaTime);
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 					animateKetchup = true;
 					isSpecial = true;

@@ -15,6 +15,8 @@ public class ConnectToServer : MonoBehaviour {
 	// Use this for initialization
 	void Start () {
 		serverField.text = Network.player.ipAddress + ":3000";
+
+		State.Reset ();
 	}
 	
 	// Update is called once per frame

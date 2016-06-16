@@ -57,10 +57,10 @@ public class TotController : PlayerController {
 					centerPressed = false;
 				}
 
-				PlaceOrExplode (ref TR, ref TRpressed, TouchPosition.TOP_RIGHT, TR_prefab);
-				PlaceOrExplode (ref TL, ref TLpressed, TouchPosition.TOP_LEFT, TL_prefab);
-				PlaceOrExplode (ref BR, ref BRpressed, TouchPosition.BOTTOM_RIGHT, BR_prefab);
-				PlaceOrExplode (ref BL, ref BLpressed, TouchPosition.BOTTOM_LEFT, BL_prefab);
+				PlaceOrExplode (ref TR, ref TRpressed, TouchPosition.TOP_RIGHT, TR_prefab, 2f);
+				PlaceOrExplode (ref TL, ref TLpressed, TouchPosition.TOP_LEFT, TL_prefab, 0f);
+				PlaceOrExplode (ref BR, ref BRpressed, TouchPosition.BOTTOM_RIGHT, BR_prefab, 2f);
+				PlaceOrExplode (ref BL, ref BLpressed, TouchPosition.BOTTOM_LEFT, BL_prefab, -1f);
 
 
 				// place and explode bombs!!
@@ -81,7 +81,7 @@ public class TotController : PlayerController {
 		}
 	}
 
-	void PlaceOrExplode(ref Bomb b, ref bool toggle, TouchPosition tp, Bomb prefab) {
+	void PlaceOrExplode(ref Bomb b, ref bool toggle, TouchPosition tp, Bomb prefab, float throwMultiplier) {
 		if (pi.GetTouch (tp)) {
 			if (!toggle) {
 				if (b != null) {
@@ -90,11 +90,13 @@ public class TotController : PlayerController {
 					player.AddStamina (-5);
 				} else {
 					// jump a bit and drop bomb
-					player.AddStamina (-25);
+					player.AddStamina (-15);
 					if (IsGrounded ()) {
 						b = (Bomb)Instantiate (prefab, rb.position + (Vector3.up * (distToGround + 1f)), Quaternion.Euler (Vector3.up));
+						b.GetComponent<Rigidbody> ().velocity = rb.velocity * throwMultiplier;
 					} else {
 						b = (Bomb)Instantiate (prefab, rb.position - (Vector3.up * (distToGround + 1f)), Quaternion.Euler (Vector3.up));
+						b.GetComponent<Rigidbody> ().velocity = rb.velocity * throwMultiplier;
 					}
 				}
 			}

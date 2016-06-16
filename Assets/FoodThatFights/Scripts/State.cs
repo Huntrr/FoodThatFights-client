@@ -33,6 +33,10 @@ public class State
 		levels.TryGetValue ("round", out level);
 	}
 
+	public static void Reset() {
+		players = new Dictionary<string, Player>();
+	}
+
 	public enum GameMode {
 		Deathmatch, CaptureTheBag, KingOfTheDill
 	}

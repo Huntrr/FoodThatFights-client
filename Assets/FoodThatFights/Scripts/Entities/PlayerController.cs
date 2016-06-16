@@ -138,6 +138,7 @@ public class PlayerController : MonoBehaviour {
 				player.stamina = player.maxStamina;
 				transform.position = GetSpawn ();
 				Play ();
+				rb.MovePosition (GetSpawn ());
 				dead = false;
 			}
 		}
@@ -185,11 +186,12 @@ public class PlayerController : MonoBehaviour {
 		Rigidbody rb = root.GetComponent<Rigidbody> ();
 		if (rb != null) {
 			rb.velocity = Vector3.zero;
+			rb.angularVelocity = Vector3.zero;
 			rb.isKinematic = kinematic;
 		}
 
-		foreach(Transform child in root) {
-			KillVelocity(child, kinematic);
+		foreach (Transform child in root) {
+			KillVelocity (child, kinematic);
 		}
 	}
 }

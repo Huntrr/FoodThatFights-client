@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
+using System.Collections;
 
 public class LevelManager : MonoBehaviour
 {
@@ -21,9 +22,6 @@ public class LevelManager : MonoBehaviour
 	private Camera mainCamera;
 
 	private float timeRemaining;
-
-	private GameObject ghost;
-	private GameObject[] ghosts;
 
 	public EscapeLobby el;
 
@@ -53,6 +51,16 @@ public class LevelManager : MonoBehaviour
 		theCamera.enabled = true;
 
 		// instantiate players
+		StartCoroutine(SpawnPlayers());
+
+		timeRemaining = 60f * State.time;
+
+		winnerText.enabled = false;
+	}
+
+	IEnumerator SpawnPlayers() {
+		yield return new WaitForSeconds(0.3f);
+
 		playerObjects = new GameObject [State.players.Count];
 		int i = 0;
 		foreach (Player p in State.players.Values) {
@@ -71,28 +79,10 @@ public class LevelManager : MonoBehaviour
 			}
 
 			i++;
+			yield return new WaitForSeconds(.75f);
 		}
 
 		timeRemaining = 60f * State.time;
-
-		winnerText.enabled = false;
-
-		ghost = (GameObject)Instantiate (Target);
-		Color c = ghost.GetComponent<Renderer> ().material.color;
-		c.a = 0;
-		ghost.GetComponent<Renderer> ().material.color = c;
-
-		ghosts = new GameObject[playerObjects.Length];
-		theCamera.GetComponent<UnityStandardAssets.Cameras.LookatTarget> ().SetTarget (ghost.transform);
-		theCamera.GetComponent<UnityStandardAssets.Cameras.TargetFieldOfView> ().SetTarget (ghost.transform);
-
-		for(i = 0; i < playerObjects.Length; i++) {
-			ghosts [i] = (GameObject)Instantiate (Target);
-			ghosts [i].transform.SetParent (ghost.transform);
-			c = ghosts [i].GetComponent<Renderer> ().material.color;
-			c.a = 0;
-			ghosts [i].GetComponent<Renderer> ().material.color = c;
-		}
 	}
 
 	void Update() {
@@ -117,21 +107,7 @@ public class LevelManager : MonoBehaviour
 		} else {
 			timeText.enabled = false;
 		}
-
-		Vector3 v = AveragePosition ();
-		ghost.transform.position = v;
-
-		for (int i = 0; i < playerObjects.Length; i++) {
-			if (ghosts [i] != null) {
-				if (!playerObjects [i].GetComponent<PlayerController> ().totallyWasted) {
-					ghosts [i].transform.position = playerObjects [i].transform.position;
-				} else {
-					Destroy (ghosts [i]);
-					ghosts [i] = null;
-				}
-			}
-		}
-
+			
 		UpdateGUI ();
 	}
 
@@ -139,7 +115,7 @@ public class LevelManager : MonoBehaviour
 		Vector3 total = new Vector3 (0f, 0f, 0f);
 
 		for (int i = 0; i < playerObjects.Length; i++) {
-			if (ghosts[i] != null && !playerObjects [i].GetComponent<PlayerController> ().totallyWasted) {
+			if (!playerObjects [i].GetComponent<PlayerController> ().totallyWasted) {
 				Transform t = playerObjects [i].transform;
 				total = total + t.position;
 			}

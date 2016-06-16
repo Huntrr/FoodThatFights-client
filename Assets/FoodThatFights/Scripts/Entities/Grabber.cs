@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public class Grabber : MonoBehaviour
 {
 	private HashSet<Rigidbody> grabees = new HashSet<Rigidbody>();
+	private HashSet<Joint> grabbed = new HashSet<Joint>();
 	private float ungrabbedAlpha = 0.4f;
 	private float grabbedAlpha = 1.0f;
 
@@ -31,6 +32,11 @@ public class Grabber : MonoBehaviour
 	}
 
 	public void Grip() {
+		Grip (true);
+	}
+
+
+	public void Grip(bool hinged) {
 		if (!gripped) {
 			gripped = true;
 
@@ -54,8 +60,14 @@ public class Grabber : MonoBehaviour
 					cj.xMotion = ConfigurableJointMotion.Locked;
 					cj.yMotion = ConfigurableJointMotion.Locked;
 					cj.zMotion = ConfigurableJointMotion.Locked;
+					if (!rb.tag.Equals ("Stage") || !hinged) {
+						cj.angularXMotion = ConfigurableJointMotion.Locked;
+						cj.angularYMotion = ConfigurableJointMotion.Locked;
+						cj.angularZMotion = ConfigurableJointMotion.Locked;
+					}
 					cj.projectionMode = JointProjectionMode.PositionAndRotation;
 					cj.projectionDistance = 0f;
+					grabbed.Add (cj);
 					//GrabJointMaker.Configure (cj, rb);
 				}
 
@@ -75,7 +87,8 @@ public class Grabber : MonoBehaviour
 
 			} else {
 				for (int i = 0; i < joints.Length; i++) {
-					if (joints [i].angularXMotion != ConfigurableJointMotion.Locked) {
+					if (grabbed.Contains(joints[i])) {
+						grabbed.Remove (joints [i]);
 						GameObject.Destroy (joints [i]);
 					}
 				}
