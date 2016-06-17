@@ -63,7 +63,7 @@ public class MangoController : PlayerController {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 
-					rb.AddForce (Vector3.up * 80000 * Time.deltaTime);
+					rb.AddForce (Vector3.up * 100000 * Time.deltaTime);
 
 					if (Vector3.Angle (transform.up, Vector3.up) < 5) {
 						rb.AddTorque (transform.up * 10000000 * Time.deltaTime);

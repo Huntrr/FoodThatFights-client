@@ -30,7 +30,7 @@ public class HotdogController : PlayerController {
 
 		if (!dead) {
 			if (Camera.current != null) {
-				Vector3 lp = Camera.current.WorldToScreenPoint (left.transform.position);
+				/*Vector3 lp = Camera.current.WorldToScreenPoint (left.transform.position);
 				Vector3 rp = Camera.current.WorldToScreenPoint (right.transform.position);
 
 				Vector3 rotateAxis = -1 * Vector3.Cross (transform.forward, Vector3.up).normalized * (lp.x > rp.x ? -1 : 1);
@@ -42,7 +42,7 @@ public class HotdogController : PlayerController {
 					Debug.DrawRay (rbLeft.position, forceAxis * pi.GetRotation (PhoneAxis.Y) * -10, Color.red, 0.1f, true);
 					Debug.DrawRay (rb.position, rotateAxis * pi.GetRotation (PhoneAxis.Y) * 10, Color.red, 0.1f, true);
 
-					if (!isSpecial || true /* this doesn't work yet so ignore it */) {
+					if (!isSpecial || true) {
 						rbRight.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * 3500000000 * Time.deltaTime, ForceMode.Acceleration);
 						rbLeft.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * -3500000000 * Time.deltaTime, ForceMode.Acceleration);
 
@@ -52,6 +52,15 @@ public class HotdogController : PlayerController {
 						rbRight.AddTorque (transform.forward * pi.GetRotation (PhoneAxis.X) * 1700000 * Time.deltaTime, ForceMode.Acceleration);
 
 					}
+				}
+				*/
+
+				Vector3 outAxis = Vector3.ProjectOnPlane (Camera.current.transform.forward * -1, Vector3.up).normalized;
+				Vector3 acrossAxis = Vector3.ProjectOnPlane (Camera.current.transform.right, Vector3.up).normalized;
+
+				if (player.stamina > 0) {
+					HandleMotion (pi.GetRotation (PhoneAxis.Y), outAxis);
+					HandleMotion (pi.GetRotation (PhoneAxis.X), acrossAxis);
 				}
 				
 			}
@@ -75,7 +84,7 @@ public class HotdogController : PlayerController {
 			isSpecial = false;
 			if (player.stamina > 10) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
-					rb.AddForce (transform.forward * 40000 * Time.deltaTime);
+					rb.AddForce (transform.forward * 70000 * Time.deltaTime);
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 					animateKetchup = true;
 					isSpecial = true;
@@ -90,5 +99,18 @@ public class HotdogController : PlayerController {
 				ketchup.GetComponent<ParticleSystemRenderer> ().enabled = false;
 			}
 		}
+	}
+
+	void HandleMotion(float magnitude, Vector3 axis) {
+		Vector3 rotateAxis = ClosestAxis (axis);
+
+		Debug.DrawRay (transform.position, rotateAxis * 20, Color.red, 0.1f);
+
+		float torqueMultipler = 0f;
+		//rb.AddTorque (rotateAxis * magnitude * 1000 * Time.deltaTime, ForceMode.Acceleration);
+
+		float multiplier = 1000f;
+		ForceCorner (rbLeft, axis, magnitude, multiplier, torqueMultipler);
+		ForceCorner (rbRight, axis, magnitude, multiplier, torqueMultipler);
 	}
 }

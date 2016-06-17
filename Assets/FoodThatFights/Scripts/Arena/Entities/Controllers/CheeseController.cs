@@ -30,17 +30,23 @@ public class CheeseController : PlayerController {
 		BRg = transform.Find ("BR").GetComponent<Grabber> ();
 		BRrb = BRg.GetComponent<Rigidbody> ();
 
-		JUMP_STRENGTH = 1500000;
+		JUMP_STRENGTH = 50000;
 	}
 
 	protected override void Update() {
 		base.Update ();
 
+		UIObj.transform.position = transform.position + Vector3.up * 4f;
+
 		if (!dead) {
 			if (Camera.current != null) {
 
+				Vector3 outAxis = Vector3.ProjectOnPlane (Camera.current.transform.forward * -1, Vector3.up).normalized;
+				Vector3 acrossAxis = Vector3.ProjectOnPlane (Camera.current.transform.right, Vector3.up).normalized;
+
 				if (player.stamina > 0) {
-					// movement stuff
+					HandleMotion (pi.GetRotation (PhoneAxis.Y), outAxis);
+					HandleMotion (pi.GetRotation (PhoneAxis.X), acrossAxis);
 				}
 
 			}
@@ -76,4 +82,21 @@ public class CheeseController : PlayerController {
 			}
 		}
 	}
+		
+
+	void HandleMotion(float magnitude, Vector3 axis) {
+		Vector3 rotateAxis = ClosestAxis (axis);
+
+		Debug.DrawRay (transform.position, rotateAxis * 20, Color.red, 0.1f);
+
+		//rb.AddTorque (rotateAxis * magnitude * -100 * Time.deltaTime, ForceMode.Acceleration);
+
+		float multiplier = 100f;
+		ForceCorner (TRrb, axis, magnitude, multiplier);
+		ForceCorner (TLrb, axis, magnitude, multiplier);
+		ForceCorner (BRrb, axis, magnitude, multiplier);
+		ForceCorner (BLrb, axis, magnitude, multiplier);
+	}
+
+
 }

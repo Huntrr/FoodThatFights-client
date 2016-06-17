@@ -12,7 +12,7 @@ public class PlayerController : MonoBehaviour {
 	protected float RESPAWN_TIMER = 4;
 
 
-	private Canvas UIObj = null;
+	protected Canvas UIObj = null;
 	private Text UIName;
 	private Text UILives;
 	private Slider UIStamina;
@@ -193,5 +193,53 @@ public class PlayerController : MonoBehaviour {
 		foreach (Transform child in root) {
 			KillVelocity (child, kinematic);
 		}
+	}
+
+	public void ForceCorner(Rigidbody corner, Vector3 rotateAxis, float magnitude, float multiplier, float torqueMultiplier = 0) {
+		if (Mathf.Abs (torqueMultiplier) < 0.00001f) {
+			torqueMultiplier = multiplier;
+		}
+
+		Vector3 point = corner.position;
+		Vector3 origin = transform.position;
+
+		Vector3 offsetRay = point - origin;
+
+		//if offsetRay and rotateAxis are "close", then torque the rigidbody
+		float THRESHOLD = 5f; // probably too much
+		if (Mathf.Abs (Vector3.Angle (rotateAxis, offsetRay)) < THRESHOLD || Mathf.Abs (Vector3.Angle (rotateAxis, -offsetRay)) < THRESHOLD) {
+			corner.AddTorque (rotateAxis.normalized * magnitude * torqueMultiplier * Time.deltaTime, ForceMode.Acceleration);
+		} else {
+			// otherwise add a force along the normal
+			Vector3 normal = Vector3.Cross(offsetRay, rotateAxis).normalized;
+			Debug.DrawRay (corner.position, normal * 20, Color.green, 0.1f);
+			corner.AddForce (normal * magnitude * multiplier * Time.deltaTime);
+		}
+	}
+
+	public Vector3 ClosestAxis(Vector3 a) {
+		float closestDeg;
+		Vector3 closest;
+
+		Vector3[] axes = new Vector3[] {
+			transform.up,
+			-transform.up,
+			transform.right,
+			-transform.right,
+			transform.forward,
+			-transform.forward
+		};
+
+		closest = axes [0];
+		closestDeg = Mathf.Abs (Vector3.Angle (a, axes [0]));
+		for (int i = 0; i < axes.Length; i++) {
+			float next = Mathf.Abs (Vector3.Angle (a, axes [i]));
+			if (next < closestDeg) {
+				closestDeg = next;
+				closest = axes [i];
+			}
+		}
+
+		return closest;
 	}
 }
