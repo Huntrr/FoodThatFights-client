@@ -12,6 +12,10 @@ public class HotdogController : PlayerController {
 
 	bool isSpecial = false;
 
+	protected float SPECIAL_SPEED = 70000f;
+	protected float FORCE_MULTIPLIER = 400f;
+	protected float TORQUE_MULTIPLIER = 1600f;
+
 	protected override void Start() {
 		base.Start ();
 		left = transform.Find ("Left").GetComponent<Grabber> ();
@@ -22,7 +26,21 @@ public class HotdogController : PlayerController {
 
 		ketchup = right.transform.Find ("Ketch").GetComponent<ParticleSystem> ();
 
+		TORQUE_MULTIPLIER = 1600f;
+		FORCE_MULTIPLIER = 400f;
+		SPECIAL_SPEED = 70000f;
+
 		JUMP_STRENGTH = 800000;
+
+		REGEN_RATE = 5;
+		GRIP_RATE = -18;
+		SPECIAL_RATE = -15;
+
+		KNOCKOUT_REGEN = 25;
+
+		JUMP_COST = 20;
+
+		RESPAWN_TIMER = 4;
 	}
 
 	protected override void Update() {
@@ -84,7 +102,7 @@ public class HotdogController : PlayerController {
 			isSpecial = false;
 			if (player.stamina > 10) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
-					rb.AddForce (transform.forward * 70000 * Time.deltaTime);
+					rb.AddForce (transform.forward * SPECIAL_SPEED * Time.deltaTime);
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 					animateKetchup = true;
 					isSpecial = true;
@@ -106,11 +124,12 @@ public class HotdogController : PlayerController {
 
 		Debug.DrawRay (transform.position, rotateAxis * 20, Color.red, 0.1f);
 
-		float torqueMultipler = 0f;
+		float torqueMultipler = TORQUE_MULTIPLIER;
 		//rb.AddTorque (rotateAxis * magnitude * 1000 * Time.deltaTime, ForceMode.Acceleration);
 
-		float multiplier = 1000f;
-		ForceCorner (rbLeft, axis, magnitude, multiplier, torqueMultipler);
-		ForceCorner (rbRight, axis, magnitude, multiplier, torqueMultipler);
+		float multiplier = FORCE_MULTIPLIER;
+		ForceCorner (rbLeft, rotateAxis, magnitude, multiplier, torqueMultipler);
+		ForceCorner (rbRight, rotateAxis, magnitude, multiplier, torqueMultipler);
+		/* for ice cream sandwich, ForceCorner around the camera `axis` instead of around `rotateAxis` */
 	}
 }

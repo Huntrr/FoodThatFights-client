@@ -6,10 +6,13 @@ public class PlayerController : MonoBehaviour {
 	public Canvas UI;
 
 	protected float REGEN_RATE = 5;
+	protected float KNOCKOUT_REGEN = 25;
 	protected float JUMP_COST = 15;
 	protected float GRIP_RATE = -8;
 	protected float SPECIAL_RATE = -10;
 	protected float RESPAWN_TIMER = 4;
+	protected int JUMP_STRENGTH = 5000000;
+	protected float SPEED = 80f;
 
 
 	protected Canvas UIObj = null;
@@ -19,8 +22,6 @@ public class PlayerController : MonoBehaviour {
 	private SliderColorc UIFill;
 
 	protected Camera camera;
-
-	protected int JUMP_STRENGTH = 5000000;
 
 	protected Player player;
 	protected PInput pi;
@@ -107,7 +108,6 @@ public class PlayerController : MonoBehaviour {
 
 			if (player.stamina >= JUMP_COST) {
 				if (pi.GetMagnitude () > 6 && IsGrounded ()) {
-					Debug.Log ("JUMP");
 					rb.AddForce (new Vector3 (0, JUMP_STRENGTH, 0) * Time.deltaTime, ForceMode.Acceleration);
 					player.AddStamina (-JUMP_COST);
 				}
@@ -119,7 +119,7 @@ public class PlayerController : MonoBehaviour {
 				player.knockout -= Time.deltaTime;
 
 				if (player.knockout < 0) {
-					player.AddStamina (25);
+					player.AddStamina (KNOCKOUT_REGEN);
 				}
 			}
 			
@@ -206,9 +206,9 @@ public class PlayerController : MonoBehaviour {
 		Vector3 offsetRay = point - origin;
 
 		//if offsetRay and rotateAxis are "close", then torque the rigidbody
-		float THRESHOLD = 5f; // probably too much
+		float THRESHOLD = 25f; // probably too much
 		if (Mathf.Abs (Vector3.Angle (rotateAxis, offsetRay)) < THRESHOLD || Mathf.Abs (Vector3.Angle (rotateAxis, -offsetRay)) < THRESHOLD) {
-			corner.AddTorque (rotateAxis.normalized * magnitude * torqueMultiplier * Time.deltaTime, ForceMode.Acceleration);
+			corner.AddTorque (rotateAxis.normalized * magnitude * -torqueMultiplier * Time.deltaTime, ForceMode.Acceleration);
 		} else {
 			// otherwise add a force along the normal
 			Vector3 normal = Vector3.Cross(offsetRay, rotateAxis).normalized;

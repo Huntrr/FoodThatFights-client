@@ -16,6 +16,11 @@ public class CheeseController : PlayerController {
 
 	bool isSpecial = false;
 
+	public Rigidbody CheeseStringPrefab;
+	Rigidbody stringRb = null;
+
+	protected float FORCE_MULTIPLIER = 400f;
+
 	protected override void Start() {
 		base.Start ();
 		TLg = transform.Find ("TL").GetComponent<Grabber> ();
@@ -30,7 +35,19 @@ public class CheeseController : PlayerController {
 		BRg = transform.Find ("BR").GetComponent<Grabber> ();
 		BRrb = BRg.GetComponent<Rigidbody> ();
 
-		JUMP_STRENGTH = 50000;
+		FORCE_MULTIPLIER = 500f;
+
+		JUMP_STRENGTH = 75000;
+
+		REGEN_RATE = 5;
+		GRIP_RATE = -18;
+		SPECIAL_RATE = -15;
+
+		KNOCKOUT_REGEN = 25;
+
+		JUMP_COST = 20;
+
+		RESPAWN_TIMER = 4;
 	}
 
 	protected override void Update() {
@@ -77,8 +94,61 @@ public class CheeseController : PlayerController {
 			isSpecial = false;
 			if (player.stamina > 10) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
-					// SWING!
+					isSpecial = true;
+					if (stringRb == null) {
+						// make string!
+						RaycastHit[] hits;
+
+						float size = 300f;
+						Rigidbody hitRb = null;
+						hits = Physics.RaycastAll (rb.position, Vector3.up, 300f);
+						if (hits.Length > 0) {
+							RaycastHit hit = hits [0];
+							for (int i = 0; i < hits.Length; i++) {
+								if (!rb.Equals (hits [i].rigidbody) && hits [i].distance < hit.distance) {
+									hit = hits [i];
+								}
+							}
+
+							if (!rb.Equals (hit.rigidbody)) {
+								size = hit.distance;
+								hitRb = hit.rigidbody;
+							}
+						}
+							
+						Vector3 pos = new Vector3 (rb.position.x, rb.position.y + size / 2f, rb.position.z);
+						stringRb = ((GameObject)Instantiate (CheeseStringPrefab, pos, Quaternion.identity)).GetComponent<Rigidbody> ();
+						stringRb.transform.localScale = new Vector3 (1, size, 1);
+						ConfigurableJoint cj = stringRb.gameObject.AddComponent<ConfigurableJoint> ();
+						cj.autoConfigureConnectedAnchor = true;
+						cj.xMotion = ConfigurableJointMotion.Locked;
+						cj.yMotion = ConfigurableJointMotion.Locked;
+						cj.zMotion = ConfigurableJointMotion.Locked;
+						//cj.projectionMode = JointProjectionMode.PositionAndRotation;
+						//cj.projectionDistance = 0f;
+
+						if (hitRb == null) {
+							cj.connectedAnchor = new Vector3 (rb.position.x, rb.position.y + size, rb.position.z);
+						} else {
+							cj.connectedBody = hitRb;
+						}
+
+
+						cj = stringRb.gameObject.AddComponent<ConfigurableJoint> ();
+						cj.autoConfigureConnectedAnchor = true;
+						cj.xMotion = ConfigurableJointMotion.Locked;
+						cj.yMotion = ConfigurableJointMotion.Locked;
+						cj.zMotion = ConfigurableJointMotion.Locked;
+						//cj.projectionMode = JointProjectionMode.PositionAndRotation;
+						//cj.projectionDistance = 0f;
+						cj.connectedBody = rb;
+					}
 				}
+			}
+
+			if (isSpecial == false && stringRb != null) {
+				Destroy (stringRb.gameObject);
+				stringRb = null;
 			}
 		}
 	}
@@ -91,11 +161,11 @@ public class CheeseController : PlayerController {
 
 		//rb.AddTorque (rotateAxis * magnitude * -100 * Time.deltaTime, ForceMode.Acceleration);
 
-		float multiplier = 100f;
-		ForceCorner (TRrb, axis, magnitude, multiplier);
-		ForceCorner (TLrb, axis, magnitude, multiplier);
-		ForceCorner (BRrb, axis, magnitude, multiplier);
-		ForceCorner (BLrb, axis, magnitude, multiplier);
+		float multiplier = FORCE_MULTIPLIER;
+		ForceCorner (TRrb, rotateAxis, magnitude, multiplier);
+		ForceCorner (TLrb, rotateAxis, magnitude, multiplier);
+		ForceCorner (BRrb, rotateAxis, magnitude, multiplier);
+		ForceCorner (BLrb, rotateAxis, magnitude, multiplier);
 	}
 
 

@@ -16,10 +16,12 @@ public class Player
 	public int score;
 
 	public void AddStamina(float amnt) {
-		stamina = Math.Min (maxStamina, Math.Max (0, stamina + amnt));
+		if (knockout <= 0) {
+			stamina = Math.Min (maxStamina, Math.Max (0, stamina + amnt));
 
-		if (knockout <= 0 && amnt < 0 && stamina == 0) {
-			knockout = State.rnd.Next (3, 8);
+			if (amnt < 0 && stamina == 0) {
+				knockout = State.rnd.Next (3, 8);
+			}
 		}
 	}
 

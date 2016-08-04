@@ -23,6 +23,12 @@ public class State
 
 	public static Random rnd = new Random();
 
+	public static Dictionary<String, Player> players = new Dictionary<string, Player>();
+	public static Dictionary<String, Level> levels = new Dictionary<string, Level> ();
+
+
+
+
 	static State() {
 		levels.Add ("round", new Level ("Round Table", 0, "round"));
 		levels.Add ("long", new Level ("Long Table", 1, "long"));
@@ -44,10 +50,6 @@ public class State
 	public enum LevelSelection {
 		ALL_PICK, HOST_PICKS, WINNER_PICKS, LOSER_PICKS, RANDOM
 	}
-			
-
-	public static Dictionary<String, Player> players = new Dictionary<string, Player>();
-	public static Dictionary<String, Level> levels = new Dictionary<string, Level> ();
 
 	public static Player GetLevelPicker() {
 		switch (levelSelection) {

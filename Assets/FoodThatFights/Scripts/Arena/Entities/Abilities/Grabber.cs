@@ -108,6 +108,7 @@ public class Grabber : MonoBehaviour
 				for (int i = 0; i < joints.Length; i++) {
 					if (grabbed.Contains(joints[i])) {
 						grabbed.Remove (joints [i]);
+						joints [i].connectedBody.gameObject.AddComponent<VelocityFixer> ();
 						GameObject.Destroy (joints [i]);
 					}
 				}
@@ -120,6 +121,7 @@ public class Grabber : MonoBehaviour
 			}
 
 			wasGripped = false;
+			//gameObject.AddComponent<VelocityFixer> ();
 		}
 
 

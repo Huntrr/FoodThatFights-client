@@ -11,6 +11,7 @@ public class ConnectMenu : MonoBehaviour {
 	public void Start() {
 		GotoMain ();
 	}
+
 	public void Exit() {
 		#if UNITY_EDITOR
 		// set the PlayMode to stop

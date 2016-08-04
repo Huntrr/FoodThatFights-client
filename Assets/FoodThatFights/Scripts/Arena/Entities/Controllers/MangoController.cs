@@ -10,6 +10,11 @@ public class MangoController : PlayerController {
 
 	bool isSpecial = false;
 
+	protected float SPECIAL_SPEED = 75f;
+	protected float SPECIAL_LIFT = 10000000;
+	protected float SPECIAL_SPIN = 100000;
+	protected float HINGE_RANGE = 15f;
+
 	protected override void Start() {
 		base.Start ();
 		grabber = transform.Find ("Left").GetComponent<Grabber> ();
@@ -18,9 +23,23 @@ public class MangoController : PlayerController {
 		secondGrabber = transform.Find ("Right").GetComponent<Grabber> ();
 		rbSecondGrabber = secondGrabber.GetComponent<Rigidbody> ();
 
+		SPEED = 90f;
+		SPECIAL_SPEED = 75f;
+		HINGE_RANGE = 15f;
+		SPECIAL_LIFT = 10000000f;
+		SPECIAL_SPIN = 100000;
+
 		JUMP_STRENGTH = 70000;
-		SPECIAL_RATE = -15;
+
+		REGEN_RATE = 5;
 		GRIP_RATE = -18;
+		SPECIAL_RATE = -15;
+
+		KNOCKOUT_REGEN = 25;
+
+		JUMP_COST = 20;
+
+		RESPAWN_TIMER = 4;
 	}
 
 	protected override void Update() {
@@ -35,11 +54,11 @@ public class MangoController : PlayerController {
 				Debug.DrawRay (rb.position, left * 100, Color.red, 0.01f, true);
 				if (player.stamina > 0) {
 					if (!isSpecial) {
-						rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * 90f * Time.deltaTime, ForceMode.Acceleration);
-						rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -90f * Time.deltaTime, ForceMode.Acceleration);
+						rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * SPEED * Time.deltaTime, ForceMode.Acceleration);
+						rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -SPEED * Time.deltaTime, ForceMode.Acceleration);
 					} else {
-						rb.AddForce (forward * pi.GetRotation (PhoneAxis.Y) * -75f * Time.deltaTime, ForceMode.Acceleration);
-						rb.AddForce (left * pi.GetRotation (PhoneAxis.X) * -75f * Time.deltaTime, ForceMode.Acceleration);
+						rb.AddForce (forward * pi.GetRotation (PhoneAxis.Y) * -SPECIAL_SPEED * Time.deltaTime, ForceMode.Acceleration);
+						rb.AddForce (left * pi.GetRotation (PhoneAxis.X) * -SPECIAL_SPEED * Time.deltaTime, ForceMode.Acceleration);
 					}
 				}
 
@@ -48,12 +67,12 @@ public class MangoController : PlayerController {
 			if (player.stamina >= 3) {
 				if (pi.GetTouch (TouchPosition.LEFT)) {
 					player.AddStamina (GRIP_RATE * Time.deltaTime);
-					grabber.Grip (true, 15);
+					grabber.Grip (true, HINGE_RANGE);
 				}
 
 				if (pi.GetTouch (TouchPosition.RIGHT)) {
 					player.AddStamina (GRIP_RATE * Time.deltaTime);
-					secondGrabber.Grip (true, 15);
+					secondGrabber.Grip (true, HINGE_RANGE);
 				}
 			}
 
@@ -63,12 +82,12 @@ public class MangoController : PlayerController {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 
-					rb.AddForce (Vector3.up * 100000 * Time.deltaTime);
+					rb.AddForce (Vector3.up * SPECIAL_SPIN * Time.deltaTime);
 
 					if (Vector3.Angle (transform.up, Vector3.up) < 5) {
-						rb.AddTorque (transform.up * 10000000 * Time.deltaTime);
+						rb.AddTorque (transform.up * SPECIAL_LIFT * Time.deltaTime);
 					} else {
-						rb.AddTorque (Vector3.Cross (transform.up, Vector3.up) * 10000000 * Time.deltaTime);
+						rb.AddTorque (Vector3.Cross (transform.up, Vector3.up) * SPECIAL_LIFT * Time.deltaTime);
 					}
 
 					isSpecial = true;

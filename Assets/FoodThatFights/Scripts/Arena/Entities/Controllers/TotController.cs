@@ -18,11 +18,26 @@ public class TotController : PlayerController {
 	bool BRpressed = false;
 	bool BLpressed = false;
 
+	protected float EXPLODE_COST = -5;
+
 	protected override void Start() {
 		base.Start ();
 
+		SPEED = 80f;
+	
 		JUMP_STRENGTH = 290000;
+
+		REGEN_RATE = 5;
+		GRIP_RATE = -8;
+		SPECIAL_RATE = -15;
+		EXPLODE_COST = -5;
+
+		KNOCKOUT_REGEN = 25;
+
 		JUMP_COST = 20;
+
+		RESPAWN_TIMER = 4;
+
 	}
 
 	protected override void Update() {
@@ -36,8 +51,8 @@ public class TotController : PlayerController {
 				Debug.DrawRay (rb.position, forward * 100, Color.red, 0.01f, true);
 				Debug.DrawRay (rb.position, left * 100, Color.red, 0.01f, true);
 				if (player.stamina > 0) {
-					rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * 80f * Time.deltaTime, ForceMode.Acceleration);
-					rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -80f * Time.deltaTime, ForceMode.Acceleration);
+					rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * SPEED * Time.deltaTime, ForceMode.Acceleration);
+					rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -SPEED * Time.deltaTime, ForceMode.Acceleration);
 				}
 
 			}
@@ -87,10 +102,10 @@ public class TotController : PlayerController {
 				if (b != null) {
 					b.Explode ();
 					b = null;
-					player.AddStamina (-5);
+					player.AddStamina (EXPLODE_COST);
 				} else {
 					// jump a bit and drop bomb
-					player.AddStamina (-15);
+					player.AddStamina (SPECIAL_RATE);
 					if (IsGrounded ()) {
 						b = (Bomb)Instantiate (prefab, rb.position + (Vector3.up * (distToGround + 1f)), Quaternion.Euler (Vector3.up));
 						b.GetComponent<Rigidbody> ().velocity = rb.velocity * throwMultiplier;
