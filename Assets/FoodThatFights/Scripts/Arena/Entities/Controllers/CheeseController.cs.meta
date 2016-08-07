@@ -1,10 +1,13 @@
 fileFormatVersion: 2
 guid: 4f5fa95026e854613a878606730bbb2e
-timeCreated: 1466116484
+timeCreated: 1470331998
 licenseType: Free
 MonoImporter:
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - UI: {instanceID: 0}
+  - CheeseStringPrefab: {fileID: 5453446, guid: 6a6c23b494152469e924bdffbf573d14,
+      type: 2}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

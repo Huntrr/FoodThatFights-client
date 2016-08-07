@@ -16,6 +16,8 @@ public class HotdogController : PlayerController {
 	protected float FORCE_MULTIPLIER = 400f;
 	protected float TORQUE_MULTIPLIER = 1600f;
 
+	Vector3 flyDirection = Vector3.zero;
+
 	protected override void Start() {
 		base.Start ();
 		left = transform.Find ("Left").GetComponent<Grabber> ();
@@ -28,7 +30,7 @@ public class HotdogController : PlayerController {
 
 		TORQUE_MULTIPLIER = 1600f;
 		FORCE_MULTIPLIER = 400f;
-		SPECIAL_SPEED = 70000f;
+		SPECIAL_SPEED = 90000f;
 
 		JUMP_STRENGTH = 800000;
 
@@ -47,32 +49,7 @@ public class HotdogController : PlayerController {
 		base.Update ();
 
 		if (!dead) {
-			if (Camera.current != null) {
-				/*Vector3 lp = Camera.current.WorldToScreenPoint (left.transform.position);
-				Vector3 rp = Camera.current.WorldToScreenPoint (right.transform.position);
-
-				Vector3 rotateAxis = -1 * Vector3.Cross (transform.forward, Vector3.up).normalized * (lp.x > rp.x ? -1 : 1);
-				Vector3 forceAxis = 1 * Vector3.Cross (transform.forward, rotateAxis).normalized;
-
-				if (player.stamina > 0) {
-
-					Debug.DrawRay (rbRight.position, forceAxis * pi.GetRotation (PhoneAxis.Y) * 10, Color.red, 0.1f, true);
-					Debug.DrawRay (rbLeft.position, forceAxis * pi.GetRotation (PhoneAxis.Y) * -10, Color.red, 0.1f, true);
-					Debug.DrawRay (rb.position, rotateAxis * pi.GetRotation (PhoneAxis.Y) * 10, Color.red, 0.1f, true);
-
-					if (!isSpecial || true) {
-						rbRight.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * 3500000000 * Time.deltaTime, ForceMode.Acceleration);
-						rbLeft.AddForce (forceAxis * pi.GetRotation (PhoneAxis.Y) * -3500000000 * Time.deltaTime, ForceMode.Acceleration);
-
-						//rb.AddForce (Vector3.up * pi.GetRotation (PhoneAxis.Y) * 15);
-						rb.AddTorque (transform.forward * pi.GetRotation (PhoneAxis.X) * 1700000 * Time.deltaTime, ForceMode.Acceleration);
-						rbLeft.AddTorque (transform.forward * pi.GetRotation (PhoneAxis.X) * 1700000 * Time.deltaTime, ForceMode.Acceleration);
-						rbRight.AddTorque (transform.forward * pi.GetRotation (PhoneAxis.X) * 1700000 * Time.deltaTime, ForceMode.Acceleration);
-
-					}
-				}
-				*/
-
+			if (Camera.current != null && player.stamina > 0 && flyDirection.magnitude < 1f) {
 				Vector3 outAxis = Vector3.ProjectOnPlane (Camera.current.transform.forward * -1, Vector3.up).normalized;
 				Vector3 acrossAxis = Vector3.ProjectOnPlane (Camera.current.transform.right, Vector3.up).normalized;
 
@@ -102,11 +79,19 @@ public class HotdogController : PlayerController {
 			isSpecial = false;
 			if (player.stamina > 10) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
-					rb.AddForce (transform.forward * SPECIAL_SPEED * Time.deltaTime);
+					if (flyDirection.magnitude < 1f) {
+						flyDirection = transform.forward * SPECIAL_SPEED * Time.deltaTime;
+						KillVelocity (transform, false);
+					}
+					rbLeft.AddForce (flyDirection);
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 					animateKetchup = true;
 					isSpecial = true;
 				}
+			}
+
+			if (!isSpecial) {
+				flyDirection = Vector3.zero;
 			}
 
 			if (animateKetchup && !ketchup.isPlaying) {

@@ -16,7 +16,7 @@ public class CheeseController : PlayerController {
 
 	bool isSpecial = false;
 
-	public Rigidbody CheeseStringPrefab;
+	public GameObject CheeseStringPrefab;
 	Rigidbody stringRb = null;
 
 	protected float FORCE_MULTIPLIER = 400f;
@@ -95,8 +95,10 @@ public class CheeseController : PlayerController {
 			if (player.stamina > 10) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					isSpecial = true;
+					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 					if (stringRb == null) {
 						// make string!
+						player.AddStamina(SPECIAL_RATE); // subtract 15 on start of use
 						RaycastHit[] hits;
 
 						float size = 300f;
@@ -104,6 +106,7 @@ public class CheeseController : PlayerController {
 						hits = Physics.RaycastAll (rb.position, Vector3.up, 300f);
 						if (hits.Length > 0) {
 							RaycastHit hit = hits [0];
+							size = hit.distance;
 							for (int i = 0; i < hits.Length; i++) {
 								if (!rb.Equals (hits [i].rigidbody) && hits [i].distance < hit.distance) {
 									hit = hits [i];
@@ -116,7 +119,7 @@ public class CheeseController : PlayerController {
 							}
 						}
 							
-						Vector3 pos = new Vector3 (rb.position.x, rb.position.y + size / 2f, rb.position.z);
+						Vector3 pos = new Vector3 (rb.position.x, rb.position.y, rb.position.z);
 						stringRb = ((GameObject)Instantiate (CheeseStringPrefab, pos, Quaternion.identity)).GetComponent<Rigidbody> ();
 						stringRb.transform.localScale = new Vector3 (1, size, 1);
 						ConfigurableJoint cj = stringRb.gameObject.AddComponent<ConfigurableJoint> ();
@@ -124,24 +127,31 @@ public class CheeseController : PlayerController {
 						cj.xMotion = ConfigurableJointMotion.Locked;
 						cj.yMotion = ConfigurableJointMotion.Locked;
 						cj.zMotion = ConfigurableJointMotion.Locked;
+						cj.angularXMotion = ConfigurableJointMotion.Free;
+						cj.angularZMotion = ConfigurableJointMotion.Free;
+						cj.angularYMotion = ConfigurableJointMotion.Free;
 						//cj.projectionMode = JointProjectionMode.PositionAndRotation;
 						//cj.projectionDistance = 0f;
-
+						cj.autoConfigureConnectedAnchor = true;
 						if (hitRb == null) {
-							cj.connectedAnchor = new Vector3 (rb.position.x, rb.position.y + size, rb.position.z);
+							cj.anchor = new Vector3 (0, 1, 0);
 						} else {
 							cj.connectedBody = hitRb;
 						}
 
 
 						cj = stringRb.gameObject.AddComponent<ConfigurableJoint> ();
-						cj.autoConfigureConnectedAnchor = true;
 						cj.xMotion = ConfigurableJointMotion.Locked;
 						cj.yMotion = ConfigurableJointMotion.Locked;
 						cj.zMotion = ConfigurableJointMotion.Locked;
+						cj.angularXMotion = ConfigurableJointMotion.Free;
+						cj.angularZMotion = ConfigurableJointMotion.Free;
+						cj.angularYMotion = ConfigurableJointMotion.Free;
 						//cj.projectionMode = JointProjectionMode.PositionAndRotation;
 						//cj.projectionDistance = 0f;
 						cj.connectedBody = rb;
+						cj.autoConfigureConnectedAnchor = true;
+
 					}
 				}
 			}

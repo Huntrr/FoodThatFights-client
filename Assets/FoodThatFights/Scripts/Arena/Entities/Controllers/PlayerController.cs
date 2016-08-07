@@ -194,7 +194,7 @@ public class PlayerController : MonoBehaviour {
 			KillVelocity (child, kinematic);
 		}
 	}
-
+		
 	public void ForceCorner(Rigidbody corner, Vector3 rotateAxis, float magnitude, float multiplier, float torqueMultiplier = 0) {
 		if (Mathf.Abs (torqueMultiplier) < 0.00001f) {
 			torqueMultiplier = multiplier;
