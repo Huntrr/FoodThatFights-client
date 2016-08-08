@@ -99,6 +99,7 @@ public class HotdogController : PlayerController {
 				ketchup.GetComponent<ParticleSystemRenderer> ().enabled = true;
 			} else if (!animateKetchup && ketchup.isPlaying) {
 				ketchup.Stop ();
+				ketchup.Clear ();
 				ketchup.GetComponent<ParticleSystemRenderer> ().enabled = false;
 			}
 		}
