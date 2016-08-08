@@ -47,11 +47,10 @@ public class HotdogController : PlayerController {
 
 	protected override void Update() {
 		base.Update ();
-
 		if (!dead) {
-			if (Camera.current != null && player.stamina > 0 && flyDirection.magnitude < 1f) {
-				Vector3 outAxis = Vector3.ProjectOnPlane (Camera.current.transform.forward * -1, Vector3.up).normalized;
-				Vector3 acrossAxis = Vector3.ProjectOnPlane (Camera.current.transform.right, Vector3.up).normalized;
+			if (camera != null && player.stamina > 0 && flyDirection.magnitude < 1f) {
+				Vector3 outAxis = Vector3.ProjectOnPlane (camera.transform.forward * -1, Vector3.up).normalized;
+				Vector3 acrossAxis = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;
 
 				if (player.stamina > 0) {
 					HandleMotion (pi.GetRotation (PhoneAxis.Y), outAxis);

@@ -46,9 +46,9 @@ public class MangoController : PlayerController {
 		base.Update ();
 
 		if (!dead) {
-			if (Camera.current != null) {
-				Vector3 forward = Vector3.ProjectOnPlane (Camera.current.transform.right, Vector3.up).normalized;
-				Vector3 left = Vector3.ProjectOnPlane (Camera.current.transform.forward, Vector3.up).normalized;
+			if (camera != null) {
+				Vector3 forward = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;
+				Vector3 left = Vector3.ProjectOnPlane (camera.transform.forward, Vector3.up).normalized;
 
 				Debug.DrawRay (rb.position, forward * 100, Color.red, 0.01f, true);
 				Debug.DrawRay (rb.position, left * 100, Color.red, 0.01f, true);

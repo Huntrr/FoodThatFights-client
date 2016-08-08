@@ -56,10 +56,10 @@ public class CheeseController : PlayerController {
 		UIObj.transform.position = transform.position + Vector3.up * 4f;
 
 		if (!dead) {
-			if (Camera.current != null) {
+			if (camera != null) {
 
-				Vector3 outAxis = Vector3.ProjectOnPlane (Camera.current.transform.forward * -1, Vector3.up).normalized;
-				Vector3 acrossAxis = Vector3.ProjectOnPlane (Camera.current.transform.right, Vector3.up).normalized;
+				Vector3 outAxis = Vector3.ProjectOnPlane (camera.transform.forward * -1, Vector3.up).normalized;
+				Vector3 acrossAxis = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;
 
 				if (player.stamina > 0) {
 					HandleMotion (pi.GetRotation (PhoneAxis.Y), outAxis);

@@ -5,9 +5,11 @@ public class Bomb : MonoBehaviour
 {
 	private float radius = 20f;
 	private float power = 10000f;
+	private AudioSource audioSource;
 
-	public void Start () {
-		var systems = GetComponentsInChildren<ParticleSystem>();
+	void Start () {
+		audioSource = GetComponent<AudioSource>();
+		ParticleSystem[] systems = GetComponentsInChildren<ParticleSystem>();
 
 		foreach (ParticleSystem system in systems)
 		{
@@ -47,8 +49,11 @@ public class Bomb : MonoBehaviour
 			system.Play();
 			duration = Mathf.Max (duration, system.duration);
 		}
-			
-		Destroy (this.gameObject, duration);
+
+		Debug.Log (audioSource.clip);
+		audioSource.PlayOneShot (audioSource.clip);
+		GetComponent<Renderer> ().enabled = false;
+		Destroy (this.gameObject, Mathf.Max(audioSource.clip.length, duration));
 	}
 }
 

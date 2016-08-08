@@ -64,6 +64,7 @@ public class PlayerController : MonoBehaviour {
 	}
 
 	protected virtual void Start() {
+		camera = GameObject.FindGameObjectWithTag ("Camera").GetComponent<Camera> ();
 		Debug.Log ("SPAWN PLAYER");
 		distToGround = GetComponent<Collider> ().bounds.extents.y;
 	

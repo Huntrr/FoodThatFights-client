@@ -6,7 +6,7 @@ public class Boombox : MonoBehaviour {
 
 	public string name = "default";
 	private bool oncePer = false;
-	protected float MaxVol = 0.8f;
+	protected float MaxVol = 0.5f;
 	AudioSource audioSource;
 	public AudioClip[] music;
 
@@ -20,6 +20,7 @@ public class Boombox : MonoBehaviour {
 		if (!audioSource.isPlaying && instance == this) {
 			audioSource.clip = GetAudio ();
 			audioSource.Play ();
+			audioSource.volume = MaxVol;
 		}
 	}
 
@@ -48,6 +49,7 @@ public class Boombox : MonoBehaviour {
 			audioSource.Play ();
 			instance.transform.parent = null;
 			DontDestroyOnLoad (this);
+			audioSource.volume = MaxVol;
 		}
 	}
 
