@@ -1,8 +1,4 @@
 ﻿using UnityEngine;
-using System.Collections;
-using UnityEngine.SceneManagement;
-using SocketIO;
-using System.Collections.Generic;
 
 public class ExitOnEscape : MonoBehaviour {
 	// Update is called once per frame

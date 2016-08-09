@@ -3,23 +3,38 @@ using System.Collections;
 using UnityEngine.UI;
 
 public class PlayerController : MonoBehaviour {
+	[Header("UI")]
 	public Canvas UI;
 
-	protected float REGEN_RATE = 5;
-	protected float KNOCKOUT_REGEN = 25;
-	protected float JUMP_COST = 15;
-	protected float GRIP_RATE = -8;
-	protected float SPECIAL_RATE = -10;
-	protected float RESPAWN_TIMER = 4;
-	protected int JUMP_STRENGTH = 5000000;
-	protected float SPEED = 80f;
+	[Header("Generic Player Settings")]
+	[Tooltip("The rate (per second) at which stamina regenerates naturally")]
+	public float REGEN_RATE;
 
+	[Tooltip("A flat amount of stamina restored when the player gets up from a knockout")]
+	public float KNOCKOUT_REGEN;
+
+	[Space(20)]
+	[Tooltip("The rate (per second) at which stamina depletes while gripping any number of objects")]
+	public float GRIP_RATE;
+
+	[Tooltip("The rate (per second) at which stamina depletes while using this character's special move")]
+	public float SPECIAL_RATE;
+
+	[Space(20)]
+	[Tooltip("The flat amount of stamina deducted each time the player tries to jump")]
+	public float JUMP_COST;
+	[Tooltip("A multiplier on the upward force applied to the player during a jump")]
+	public int JUMP_STRENGTH;
+
+	[Space(20)]
+	[Tooltip("The number of seconds it takes this character to revive after a death")]
+	public float RESPAWN_TIMER;
 
 	protected Canvas UIObj = null;
 	private Text UIName;
 	private Text UILives;
 	private Slider UIStamina;
-	private SliderColorc UIFill;
+	private SliderColor UIFill;
 
 	protected Camera camera;
 
@@ -29,6 +44,8 @@ public class PlayerController : MonoBehaviour {
 	private GameObject[] respawns;
 
 	protected Rigidbody rb;
+
+	[HideInInspector]
 	public bool totallyWasted = false;
 
 	private float respawnTimer = 0;
@@ -55,12 +72,12 @@ public class PlayerController : MonoBehaviour {
 			UIName = UIObj.transform.Find ("Name").GetComponent<Text> ();
 			UIStamina = UIObj.transform.Find ("Slider").GetComponent<Slider> ();
 			UILives = UIObj.transform.Find ("Lives").GetComponent<Text> ();
-			UIFill = UIObj.GetComponent<SliderColorc> (); 
+			UIFill = UIObj.GetComponent<SliderColor> (); 
 
 			UIFill.SetAlpha (0.25f);
 		}
 
-		UIName.text = p.name;
+		UIName.text = p.GetFormattedName();
 	}
 
 	protected virtual void Start() {
@@ -248,8 +265,12 @@ public class PlayerController : MonoBehaviour {
 		return closest;
 	}
 
+	protected virtual bool IsGrabbing(Rigidbody r) {
+		return false;
+	}
+
 	public void TriggerCollision(Rigidbody thisRb, Collision c) {
-		if (!c.gameObject.CompareTag ("Bomb")) {
+		if (!c.gameObject.CompareTag ("Bomb") && !IsGrabbing(c.rigidbody)) {
 			// already guaranteed we need to take damage. figure out how much
 			float intensity = (c.rigidbody.velocity.magnitude - rb.velocity.magnitude) * 1.5f;
 

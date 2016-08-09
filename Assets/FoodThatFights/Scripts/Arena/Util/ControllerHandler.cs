@@ -1,10 +1,9 @@
 ﻿using UnityEngine;
-using System.Collections;
 using SocketIO;
 using System.Collections.Generic;
 
 public class ControllerHandler : MonoBehaviour {
-	
+	// TODO: handle webrtc here
 	public SocketIOComponent socket;
 
 	// Use this for initialization

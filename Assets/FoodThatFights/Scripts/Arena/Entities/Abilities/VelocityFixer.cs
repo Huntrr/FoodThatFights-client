@@ -14,15 +14,18 @@ public class VelocityFixer : MonoBehaviour
 		velocity = rb.velocity;
 		angular = rb.angularVelocity;
 	}
-
+	
 	public void Update() {
-		rb.velocity = velocity;
-		rb.angularVelocity = angular;
 		time -= Time.deltaTime;
 
 		if (time <= 0) {
 			Destroy (this);
 		}
+	}
+
+	public void FixedUpdate() {
+		rb.velocity = velocity;
+		rb.angularVelocity = angular;
 	}
 }
 

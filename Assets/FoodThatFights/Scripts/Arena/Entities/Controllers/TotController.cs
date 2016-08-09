@@ -2,6 +2,16 @@
 using System.Collections;
 
 public class TotController : PlayerController {
+
+	[Header("Movement")]
+	[Tooltip("A multiplier on the torque applied to the tater tot during regular rolling movement")]
+	public float SPEED;
+
+	[Header("Tot Bombs")]
+	[Tooltip("The stamina cost of exploding one tot bomb")]
+	public float EXPLODE_COST;
+
+	[Header("Bomb Prefabs")]
 	public Bomb TL_prefab;
 	public Bomb TR_prefab;
 	public Bomb BL_prefab;
@@ -18,12 +28,11 @@ public class TotController : PlayerController {
 	bool BRpressed = false;
 	bool BLpressed = false;
 
-	protected float EXPLODE_COST = -5;
 
 	protected override void Start() {
 		base.Start ();
 
-		SPEED = 80f;
+		/*SPEED = 80f;
 	
 		JUMP_STRENGTH = 290000;
 
@@ -36,7 +45,7 @@ public class TotController : PlayerController {
 
 		JUMP_COST = 20;
 
-		RESPAWN_TIMER = 4;
+		RESPAWN_TIMER = 4;*/
 
 	}
 

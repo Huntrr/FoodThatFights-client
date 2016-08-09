@@ -7,14 +7,8 @@ public class CollisionHandler : MonoBehaviour {
 	void Start () {
 		rb = GetComponent<Rigidbody> ();
 	}
-	
-	// Update is called once per frame
-	void Update () {
-	
-	}
 
 	void OnCollisionEnter(Collision c) {
-		
 		if (rb != null) {
 			ThumpHandler th = GetComponentInParent<ThumpHandler> ();
 			if (th != null) {

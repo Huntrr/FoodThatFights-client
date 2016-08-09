@@ -20,7 +20,7 @@ public class MagicCamera : MonoBehaviour {
 	}
 	
 	// Update is called once per frame
-	void Update () {
+	void LateUpdate () {
 		GameObject[] gos = GameObject.FindGameObjectsWithTag ("Player");
 		List<GameObject> livingPlayers = new List<GameObject>();
 
@@ -35,13 +35,10 @@ public class MagicCamera : MonoBehaviour {
 			gos = livingPlayers.ToArray ();
 		}
 
-		//Debug.Log ("Num players: " + gos.Length);
 		if (gos.Length > 0) {
 			/* FIRST DO PAN */
 			Rect bounds = GetExtremes (WorldToScreenCoords(GetPositions(gos)));
-			Debug.Log (bounds);
 			Ray sptr = cam.ScreenPointToRay (bounds.center);
-			//Debug.Log (sptr);
 
 			Vector3 motion = Vector3.ProjectOnPlane (sptr.direction, transform.forward) * PAN_SPEED;
 			if(motion.magnitude > PAN_THRESHHOLD) {

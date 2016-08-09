@@ -1,7 +1,6 @@
 ﻿using System;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 using System.Collections;
 
@@ -9,7 +8,7 @@ public class LevelManager : MonoBehaviour
 {
 	public LevelLoader levelLoader;
 	public CharacterLoader charLoader;
-	public CondimentLoader condLoader;
+	private CondimentLoader condLoader;
 	public GameObject Target;
 
 	public Text winnerText;
@@ -36,6 +35,7 @@ public class LevelManager : MonoBehaviour
 
 		// spawn level
 		stage = (GameObject)Instantiate (levelLoader.Load(State.level.slug));
+		condLoader = stage.GetComponent<CondimentLoader>();
 
 		if (spawns == null) {
 			spawns = GameObject.FindGameObjectsWithTag ("Respawn");
@@ -109,19 +109,6 @@ public class LevelManager : MonoBehaviour
 		}
 			
 		UpdateGUI ();
-	}
-
-	Vector3 AveragePosition() {
-		Vector3 total = new Vector3 (0f, 0f, 0f);
-
-		for (int i = 0; i < playerObjects.Length; i++) {
-			if (!playerObjects [i].GetComponent<PlayerController> ().totallyWasted) {
-				Transform t = playerObjects [i].transform;
-				total = total + t.position;
-			}
-		}
-
-		return total / playerObjects.Length;
 	}
 
 	void UpdateGUI() {

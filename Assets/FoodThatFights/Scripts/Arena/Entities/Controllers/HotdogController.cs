@@ -14,9 +14,16 @@ public class HotdogController : PlayerController {
 
 	bool isSpecial = false;
 
-	protected float SPECIAL_SPEED = 70000f;
-	protected float FORCE_MULTIPLIER = 400f;
-	protected float TORQUE_MULTIPLIER = 1600f;
+	[Header("Movement")]
+	[Tooltip("A multiplier on the amount of force applied to the hotdog ends on movement")]
+	public float FORCE_MULTIPLIER;
+
+	[Tooltip("A multiplier on the amount of torque applied to the hotdog center on movement")]
+	public float TORQUE_MULTIPLIER;
+
+	[Header("Ketchup Cannon")]
+	[Tooltip("The amount of force applied on the hotdog by the ketchup thruster")]
+	public float SPECIAL_SPEED;
 
 	Vector3 flyDirection = Vector3.zero;
 
@@ -32,7 +39,7 @@ public class HotdogController : PlayerController {
 
 		ketchup = right.transform.Find ("Ketch").GetComponent<ParticleSystem> ();
 
-		TORQUE_MULTIPLIER = 1600f;
+		/*TORQUE_MULTIPLIER = 1600f;
 		FORCE_MULTIPLIER = 400f;
 		SPECIAL_SPEED = 90000f;
 
@@ -46,7 +53,7 @@ public class HotdogController : PlayerController {
 
 		JUMP_COST = 20;
 
-		RESPAWN_TIMER = 4;
+		RESPAWN_TIMER = 4;*/
 	}
 
 	protected override void Update() {
@@ -123,4 +130,9 @@ public class HotdogController : PlayerController {
 		ForceCorner (rbRight, rotateAxis, magnitude, multiplier, torqueMultipler);
 		/* for ice cream sandwich, ForceCorner around the camera `axis` instead of around `rotateAxis` */
 	}
+
+	protected override bool IsGrabbing(Rigidbody r) {
+		return left.IsGrabbing(r) || right.IsGrabbing(r);
+	}
+
 }

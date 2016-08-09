@@ -127,5 +127,19 @@ public class Grabber : MonoBehaviour
 
 		gripped = false;
 	}
+
+	public bool IsGrabbing(Rigidbody r) {
+		if(r == null) {
+			return false;
+		}
+
+		foreach(Joint grab in grabbed) {
+			if(r.Equals(grab.connectedBody)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
 }
 

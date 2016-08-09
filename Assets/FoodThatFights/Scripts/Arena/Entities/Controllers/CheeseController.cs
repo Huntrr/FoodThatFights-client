@@ -18,10 +18,14 @@ public class CheeseController : PlayerController {
 
 	AudioSource audioSource;
 
-	public GameObject CheeseStringPrefab;
 	Rigidbody stringRb = null;
 
-	protected float FORCE_MULTIPLIER = 400f;
+	[Header("Movement")]
+	[Tooltip("A multiplier on the amount of force applied to the cheese corners on movement")]
+	public float FORCE_MULTIPLIER; // multiplier for the amount of speed to torque the cheese with
+
+	[Header("Prefabs")]
+	public GameObject CheeseStringPrefab;
 
 	protected override void Start() {
 		base.Start ();
@@ -39,6 +43,7 @@ public class CheeseController : PlayerController {
 		BRg = transform.Find ("BR").GetComponent<Grabber> ();
 		BRrb = BRg.GetComponent<Rigidbody> ();
 
+		/*
 		FORCE_MULTIPLIER = 500f;
 
 		JUMP_STRENGTH = 100000;
@@ -52,6 +57,7 @@ public class CheeseController : PlayerController {
 		JUMP_COST = 20;
 
 		RESPAWN_TIMER = 4;
+		*/
 	}
 
 	protected override void Update() {
@@ -185,5 +191,9 @@ public class CheeseController : PlayerController {
 		ForceCorner (BLrb, rotateAxis, magnitude, multiplier);
 	}
 
+
+	protected override bool IsGrabbing(Rigidbody r) {
+		return TLg.IsGrabbing(r) || TRg.IsGrabbing(r) || BLg.IsGrabbing(r) || BRg.IsGrabbing(r);
+	}
 
 }

@@ -1,8 +1,7 @@
 ﻿using UnityEngine;
-using System.Collections;
 using UnityEngine.UI;
 
-public class SliderColorc : MonoBehaviour {
+public class SliderColor : MonoBehaviour {
 
 	public Image i;
 	public Image b;

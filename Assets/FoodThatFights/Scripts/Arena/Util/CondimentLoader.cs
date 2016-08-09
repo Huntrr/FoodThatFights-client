@@ -3,10 +3,7 @@ using UnityEngine;
 
 public class CondimentLoader : MonoBehaviour
 {
-	public GameObject Plate;
-	public GameObject SaltShaker;
-	public GameObject Fork;
-	public GameObject Knife;
+	public GameObject[] condiments;
 
 	private GameObject[] spawns;
 
@@ -26,24 +23,7 @@ public class CondimentLoader : MonoBehaviour
 	}
 
 	GameObject RandomCondiment() {
-		int num = State.rnd.Next (0, 4);
-
-		switch (num) {
-		case 0:
-			return Plate;
-
-		case 1:
-			return SaltShaker;
-
-		case 2:
-			return Fork;
-
-		case 3:
-			return Knife;
-
-		}
-
-		return SaltShaker;
+		return condiments[State.rnd.Next(0, condiments.Length)];
 	}
 
 	Vector3 RandomPosition() {

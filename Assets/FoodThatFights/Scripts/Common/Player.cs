@@ -14,6 +14,7 @@ public class Player
 	public float knockout = 0;
 	public int lives;
 	public int score;
+	public Color color;
 
 	public void AddStamina(float amnt) {
 		if (knockout <= 0) {
@@ -30,10 +31,29 @@ public class Player
 		this.name = name;
 		this.id = id;
 		this.host = host;
+		this.color = RandomColor();
+	}
+
+	Color RandomColor() {
+		int red = State.rnd.Next(0, 6) * 51;
+		int green = State.rnd.Next(0, 6) * 51;
+		int blue = State.rnd.Next(0, 6) * 51;
+		return new Color(red, green, blue);
+	}
+
+	string GetHexColor() {
+		string r = ((int)color.r).ToString("x2");
+		string g = ((int)color.g).ToString("x2");
+		string b = ((int)color.g).ToString("x2");
+		return "#" + r + g + b;
 	}
 		
 	public override string ToString() {
-		return name + " (" + slugToName (slug) + ")";
+		return "<color=" + GetHexColor() + ">" + name + " (" + slugToName (slug) + ")</color>";
+	}
+
+	public string GetFormattedName() {
+		return "<color=" + GetHexColor() + ">" + name + "</color>";
 	}
 
 	public string slugToName(string slug) {

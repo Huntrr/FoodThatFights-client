@@ -12,10 +12,23 @@ public class MangoController : PlayerController {
 	bool isSpecial = false;
 	bool stoppedHeliNoise = true;
 
-	protected float SPECIAL_SPEED = 75f;
-	protected float SPECIAL_LIFT = 14000000;
-	protected float SPECIAL_SPIN = 100000;
-	protected float HINGE_RANGE = 15f;
+	[Header("Movement")]
+	[Tooltip("A multiplier on the torque applied to the mango during regular rolling movement")]
+	public float SPEED;
+	
+	[Header("Mangocopter")]
+	[Tooltip("Magnitude of the force to be applied in moving the mangocopter laterally")]
+	public float SPECIAL_SPEED;
+
+	[Tooltip("Magnitude of the force to be applied in moving the mangocopter up vertically")]
+	public float SPECIAL_LIFT;
+
+	[Tooltip("Magnitude of the torque to be applied in spinning the mangocopter blades")]
+	public float SPECIAL_SPIN;
+
+	[Header("Mango Specific Settings")]
+	[Tooltip("The limits on the mango's grabber joints")]
+	public float HINGE_RANGE;
 
 	protected override void Start() {
 		base.Start ();
@@ -26,7 +39,7 @@ public class MangoController : PlayerController {
 		secondGrabber = transform.Find ("Right").GetComponent<Grabber> ();
 		rbSecondGrabber = secondGrabber.GetComponent<Rigidbody> ();
 
-		SPEED = 90f;
+		/*SPEED = 90f;
 		SPECIAL_SPEED = 100f;
 		HINGE_RANGE = 15f;
 		SPECIAL_LIFT = 10000000f;
@@ -42,7 +55,7 @@ public class MangoController : PlayerController {
 
 		JUMP_COST = 20;
 
-		RESPAWN_TIMER = 4;
+		RESPAWN_TIMER = 4;*/
 	}
 
 	protected override void Update() {
@@ -107,5 +120,9 @@ public class MangoController : PlayerController {
 				stoppedHeliNoise = true;
 			}
 		}
+	}
+
+	protected override bool IsGrabbing(Rigidbody r) {
+		return grabber.IsGrabbing(r) || secondGrabber.IsGrabbing(r);
 	}
 }

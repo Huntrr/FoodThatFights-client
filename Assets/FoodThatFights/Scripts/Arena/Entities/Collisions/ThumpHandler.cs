@@ -8,7 +8,7 @@ public class ThumpHandler : MonoBehaviour {
 	private float cooldown = 0;
 	private float COOLDOWN_LENGTH = 0.25f;
 	private float MAX_VELOCITY = 60f;
-	private float MIN_VELOCITY = 3f;
+	private float MIN_VELOCITY = 5f;
 
 	// Use this for initialization
 	void Start () {

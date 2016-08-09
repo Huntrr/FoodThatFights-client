@@ -65,9 +65,7 @@ public class Boombox : MonoBehaviour {
 		} else {
 			if (instance != null) {
 				StartCoroutine(instance.FadeOut(x => {
-					if(x != null) {
-						SetNewInstance();
-					}
+					SetNewInstance();
 				}));
 			} else {
 				SetNewInstance ();
@@ -84,7 +82,7 @@ public class Boombox : MonoBehaviour {
 
 		float t = 0.0f;
 		while (t < MaxVol) {
-			t += Time.deltaTime * 2;
+			t += Time.deltaTime;
 			audioSource.volume = t;
 			yield return new WaitForSeconds(0.05f);
 		}
