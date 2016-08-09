@@ -10,6 +10,8 @@ public class HotdogController : PlayerController {
 
 	ParticleSystem ketchup;
 
+	AudioSource audioSource;
+
 	bool isSpecial = false;
 
 	protected float SPECIAL_SPEED = 70000f;
@@ -20,6 +22,8 @@ public class HotdogController : PlayerController {
 
 	protected override void Start() {
 		base.Start ();
+
+		audioSource = GetComponent<AudioSource> ();
 		left = transform.Find ("Left").GetComponent<Grabber> ();
 		rbLeft = left.GetComponent<Rigidbody> ();
 
@@ -76,7 +80,7 @@ public class HotdogController : PlayerController {
 
 			bool animateKetchup = false;
 			isSpecial = false;
-			if (player.stamina > 10) {
+			if (player.stamina > 4) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					if (flyDirection.magnitude < 1f) {
 						flyDirection = transform.forward * SPECIAL_SPEED * Time.deltaTime;
@@ -95,9 +99,11 @@ public class HotdogController : PlayerController {
 
 			if (animateKetchup && !ketchup.isPlaying) {
 				ketchup.Play ();
+				audioSource.Play ();
 				ketchup.GetComponent<ParticleSystemRenderer> ().enabled = true;
 			} else if (!animateKetchup && ketchup.isPlaying) {
 				ketchup.Stop ();
+				audioSource.Stop ();
 				ketchup.Clear ();
 				ketchup.GetComponent<ParticleSystemRenderer> ().enabled = false;
 			}

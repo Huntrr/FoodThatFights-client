@@ -7,16 +7,19 @@ public class MangoController : PlayerController {
 
 	Grabber secondGrabber;
 	Rigidbody rbSecondGrabber;
+	AudioSource audioSource;
 
 	bool isSpecial = false;
+	bool stoppedHeliNoise = true;
 
 	protected float SPECIAL_SPEED = 75f;
-	protected float SPECIAL_LIFT = 10000000;
+	protected float SPECIAL_LIFT = 14000000;
 	protected float SPECIAL_SPIN = 100000;
 	protected float HINGE_RANGE = 15f;
 
 	protected override void Start() {
 		base.Start ();
+		audioSource = GetComponent<AudioSource> ();
 		grabber = transform.Find ("Left").GetComponent<Grabber> ();
 		rbGrabber = grabber.GetComponent<Rigidbody> ();
 
@@ -24,7 +27,7 @@ public class MangoController : PlayerController {
 		rbSecondGrabber = secondGrabber.GetComponent<Rigidbody> ();
 
 		SPEED = 90f;
-		SPECIAL_SPEED = 75f;
+		SPECIAL_SPEED = 100f;
 		HINGE_RANGE = 15f;
 		SPECIAL_LIFT = 10000000f;
 		SPECIAL_SPIN = 100000;
@@ -78,7 +81,7 @@ public class MangoController : PlayerController {
 
 
 			isSpecial = false;
-			if (player.stamina > 10) {
+			if (player.stamina > 4) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 
@@ -91,7 +94,17 @@ public class MangoController : PlayerController {
 					}
 
 					isSpecial = true;
+
+					if (!audioSource.isPlaying) {
+						audioSource.Play ();
+						stoppedHeliNoise = false;
+					}
 				}
+			}
+
+			if (!isSpecial && audioSource.isPlaying && !stoppedHeliNoise) {
+				audioSource.Stop ();
+				stoppedHeliNoise = true;
 			}
 		}
 	}

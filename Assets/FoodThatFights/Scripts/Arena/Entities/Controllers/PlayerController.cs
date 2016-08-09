@@ -149,6 +149,10 @@ public class PlayerController : MonoBehaviour {
 		return Physics.Raycast (transform.position, -1 * Vector3.up, distToGround + 0.2f);
 	}
 
+	public bool IsDead() {
+		return dead;
+	}
+
 	public void KillPlayer() {
 		if (player != null && rb != null && !dead) {
 			player.lives -= 1;
@@ -242,5 +246,16 @@ public class PlayerController : MonoBehaviour {
 		}
 
 		return closest;
+	}
+
+	public void TriggerCollision(Rigidbody thisRb, Collision c) {
+		if (!c.gameObject.CompareTag ("Bomb")) {
+			// already guaranteed we need to take damage. figure out how much
+			float intensity = (c.rigidbody.velocity.magnitude - rb.velocity.magnitude) * 1.5f;
+
+			Debug.Log ("attempted intensity: " + intensity);
+			intensity = Mathf.Clamp (intensity, 0, 80);
+			player.AddStamina (-intensity * State.GetDamagePercent ());
+		}
 	}
 }

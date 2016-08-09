@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 public class MagicCamera : MonoBehaviour {
 	Camera cam;
@@ -9,7 +10,7 @@ public class MagicCamera : MonoBehaviour {
 	float ZOOM_SPEED = 0.4f;
 	float ZOOM_THRESHOLD = 1.05f;
 	float ZOOM_MAX_SPEED = 0.65f;
-	float ZOOM_PADDING = 200f; // # of pixels to add to width on each side of screen
+	float ZOOM_PADDING = 65f; // # of pixels to add to width on each side of screen
 	float ZOOM_MIN = 30f; // min fov
 	float ZOOM_MAX = 90f; // max fov
 
@@ -21,10 +22,24 @@ public class MagicCamera : MonoBehaviour {
 	// Update is called once per frame
 	void Update () {
 		GameObject[] gos = GameObject.FindGameObjectsWithTag ("Player");
+		List<GameObject> livingPlayers = new List<GameObject>();
+
+		foreach(GameObject go in gos)
+		{
+			PlayerController pc = go.GetComponent<PlayerController> ();
+			if (pc != null && !pc.IsDead())
+				livingPlayers.Add (go);
+		}
+
+		if (livingPlayers.Count != gos.Length) {
+			gos = livingPlayers.ToArray ();
+		}
+
 		//Debug.Log ("Num players: " + gos.Length);
 		if (gos.Length > 0) {
 			/* FIRST DO PAN */
 			Rect bounds = GetExtremes (WorldToScreenCoords(GetPositions(gos)));
+			Debug.Log (bounds);
 			Ray sptr = cam.ScreenPointToRay (bounds.center);
 			//Debug.Log (sptr);
 

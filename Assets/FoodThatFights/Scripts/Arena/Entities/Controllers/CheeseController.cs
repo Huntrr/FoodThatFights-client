@@ -16,6 +16,8 @@ public class CheeseController : PlayerController {
 
 	bool isSpecial = false;
 
+	AudioSource audioSource;
+
 	public GameObject CheeseStringPrefab;
 	Rigidbody stringRb = null;
 
@@ -23,6 +25,8 @@ public class CheeseController : PlayerController {
 
 	protected override void Start() {
 		base.Start ();
+
+		audioSource = GetComponent<AudioSource> ();
 		TLg = transform.Find ("TL").GetComponent<Grabber> ();
 		TLrb = TLg.GetComponent<Rigidbody> ();
 
@@ -37,11 +41,11 @@ public class CheeseController : PlayerController {
 
 		FORCE_MULTIPLIER = 500f;
 
-		JUMP_STRENGTH = 75000;
+		JUMP_STRENGTH = 100000;
 
 		REGEN_RATE = 5;
 		GRIP_RATE = -18;
-		SPECIAL_RATE = -15;
+		SPECIAL_RATE = -10;
 
 		KNOCKOUT_REGEN = 25;
 
@@ -92,12 +96,13 @@ public class CheeseController : PlayerController {
 
 
 			isSpecial = false;
-			if (player.stamina > 10) {
+			if (player.stamina > 4) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					isSpecial = true;
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 					if (stringRb == null) {
 						// make string!
+						audioSource.PlayOneShot(audioSource.clip);
 						player.AddStamina(SPECIAL_RATE); // subtract 15 on start of use
 						RaycastHit[] hits;
 
@@ -160,6 +165,8 @@ public class CheeseController : PlayerController {
 				Destroy (stringRb.gameObject);
 				stringRb = null;
 			}
+
+
 		}
 	}
 		

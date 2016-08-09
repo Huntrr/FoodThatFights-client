@@ -6,7 +6,7 @@ public class Boombox : MonoBehaviour {
 
 	public string name = "default";
 	private bool oncePer = false;
-	protected float MaxVol = 0.5f;
+	protected float MaxVol = 0.2f;
 	AudioSource audioSource;
 	public AudioClip[] music;
 

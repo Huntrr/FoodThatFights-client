@@ -58,7 +58,7 @@ public class TotController : PlayerController {
 			}
 
 
-			if (player.stamina > 10) {
+			if (player.stamina > 5) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					// explode all bombs
 					if (!centerPressed) {

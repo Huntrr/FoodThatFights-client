@@ -27,6 +27,9 @@ public class State
 	public static Dictionary<String, Level> levels = new Dictionary<string, Level> ();
 
 
+	public static float GetDamagePercent() {
+		return ((float)damageRatio) / 100f;
+	}
 
 
 	static State() {
