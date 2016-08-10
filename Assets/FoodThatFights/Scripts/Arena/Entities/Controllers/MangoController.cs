@@ -58,52 +58,52 @@ public class MangoController : PlayerController {
 		RESPAWN_TIMER = 4;*/
 	}
 
-	protected override void Update() {
-		base.Update ();
+	protected override void FixedUpdate() {
+		base.FixedUpdate();
 
-		if (!dead) {
-			if (camera != null) {
+		if(!dead) {
+			if(camera != null && player.stamina > 0) {
+				/* MOVEMENT */
 				Vector3 forward = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;
 				Vector3 left = Vector3.ProjectOnPlane (camera.transform.forward, Vector3.up).normalized;
 
 				Debug.DrawRay (rb.position, forward * 100, Color.red, 0.01f, true);
 				Debug.DrawRay (rb.position, left * 100, Color.red, 0.01f, true);
-				if (player.stamina > 0) {
-					if (!isSpecial) {
-						rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * SPEED * Time.deltaTime, ForceMode.Acceleration);
-						rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -SPEED * Time.deltaTime, ForceMode.Acceleration);
-					} else {
-						rb.AddForce (forward * pi.GetRotation (PhoneAxis.Y) * -SPECIAL_SPEED * Time.deltaTime, ForceMode.Acceleration);
-						rb.AddForce (left * pi.GetRotation (PhoneAxis.X) * -SPECIAL_SPEED * Time.deltaTime, ForceMode.Acceleration);
-					}
-				}
 
+				if (!isSpecial) {
+					rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * SPEED, ForceMode.Acceleration);
+					rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -SPEED, ForceMode.Acceleration);
+				} else {
+					/* MANGOCOPTER LATERIAL MOVEMENT */
+					rb.AddForce (forward * pi.GetRotation (PhoneAxis.Y) * -SPECIAL_SPEED, ForceMode.Acceleration);
+					rb.AddForce (left * pi.GetRotation (PhoneAxis.X) * -SPECIAL_SPEED, ForceMode.Acceleration);
+				}
 			}
 
-			if (player.stamina >= 3) {
+			/* GRIP CONTROLS */
+			if (player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.LEFT)) {
-					player.AddStamina (GRIP_RATE * Time.deltaTime);
 					grabber.Grip (true, HINGE_RANGE);
 				}
 
 				if (pi.GetTouch (TouchPosition.RIGHT)) {
-					player.AddStamina (GRIP_RATE * Time.deltaTime);
 					secondGrabber.Grip (true, HINGE_RANGE);
 				}
 			}
 
 
+			/* MANGOCOPTER CONTROLS */
 			isSpecial = false;
-			if (player.stamina > 4) {
+			if (player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
 
-					rb.AddForce (Vector3.up * SPECIAL_SPIN * Time.deltaTime);
+					rb.AddForce (Vector3.up * SPECIAL_LIFT);
 
 					if (Vector3.Angle (transform.up, Vector3.up) < 5) {
-						rb.AddTorque (transform.up * SPECIAL_LIFT * Time.deltaTime);
+						rb.AddTorque (transform.up * SPECIAL_SPIN);
 					} else {
-						rb.AddTorque (Vector3.Cross (transform.up, Vector3.up) * SPECIAL_LIFT * Time.deltaTime);
+						rb.AddTorque (Vector3.Cross (transform.up, Vector3.up) * SPECIAL_SPIN);
 					}
 
 					isSpecial = true;
@@ -118,6 +118,18 @@ public class MangoController : PlayerController {
 			if (!isSpecial && audioSource.isPlaying && !stoppedHeliNoise) {
 				audioSource.Stop ();
 				stoppedHeliNoise = true;
+			}
+		}
+	}
+
+	protected override void Update() {
+		base.Update();
+
+		if(!dead) {
+			if(player.stamina > 0) {
+				if (pi.GetTouch (TouchPosition.LEFT) || pi.GetTouch (TouchPosition.RIGHT)) {
+					player.AddStamina (GRIP_RATE * Time.deltaTime);
+				}
 			}
 		}
 	}

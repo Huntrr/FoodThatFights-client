@@ -11,6 +11,10 @@ public class Grabber : MonoBehaviour
 	private bool gripped = false;
 	private bool wasGripped = false;
 
+	private float releaseTimer = 0;
+	private float RELEASE_TIME = 0.25f;
+	private HashSet<Rigidbody> thingsThatIAmGrabbing = new HashSet<Rigidbody>();
+
 	void OnTriggerEnter(Collider c) {
 		Rigidbody rb = c.attachedRigidbody;
 
@@ -87,6 +91,7 @@ public class Grabber : MonoBehaviour
 					cj.projectionMode = JointProjectionMode.PositionAndRotation;
 					cj.projectionDistance = 0f;
 					grabbed.Add (cj);
+					thingsThatIAmGrabbing.Add(rb);
 					//GrabJointMaker.Configure (cj, rb);
 				}
 
@@ -94,7 +99,7 @@ public class Grabber : MonoBehaviour
 		}
 	}
 
-	void Update() {
+	void FixedUpdate() {
 		if (gripped) {
 			wasGripped = true;
 		}
@@ -122,8 +127,17 @@ public class Grabber : MonoBehaviour
 
 			wasGripped = false;
 			//gameObject.AddComponent<VelocityFixer> ();
+
+			releaseTimer = RELEASE_TIME;
 		}
 
+		if(releaseTimer > 0) {
+			releaseTimer -= Time.deltaTime;
+		}
+
+		if(!gripped && releaseTimer <= 0 && thingsThatIAmGrabbing.Count > 0) {
+			thingsThatIAmGrabbing = new HashSet<Rigidbody>();
+		}
 
 		gripped = false;
 	}
@@ -133,13 +147,7 @@ public class Grabber : MonoBehaviour
 			return false;
 		}
 
-		foreach(Joint grab in grabbed) {
-			if(r.Equals(grab.connectedBody)) {
-				return true;
-			}
-		}
-
-		return false;
+		return thingsThatIAmGrabbing.Contains(r);
 	}
 }
 

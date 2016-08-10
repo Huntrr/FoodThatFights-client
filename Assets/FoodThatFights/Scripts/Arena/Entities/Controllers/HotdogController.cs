@@ -56,21 +56,22 @@ public class HotdogController : PlayerController {
 		RESPAWN_TIMER = 4;*/
 	}
 
-	protected override void Update() {
-		base.Update ();
-		if (!dead) {
+	protected override void FixedUpdate() {
+		base.FixedUpdate();
+
+		if(!dead) {
+			/* MOVEMENT CONTROLS */
 			if (camera != null && player.stamina > 0 && flyDirection.magnitude < 1f) {
 				Vector3 outAxis = Vector3.ProjectOnPlane (camera.transform.forward * -1, Vector3.up).normalized;
 				Vector3 acrossAxis = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;
 
-				if (player.stamina > 0) {
-					HandleMotion (pi.GetRotation (PhoneAxis.Y), outAxis);
-					HandleMotion (pi.GetRotation (PhoneAxis.X), acrossAxis);
-				}
-				
+				HandleMotion (pi.GetRotation (PhoneAxis.Y), outAxis);
+				HandleMotion (pi.GetRotation (PhoneAxis.X), acrossAxis);
 			}
 
-			if (player.stamina >= 3) {
+
+			/* GRIP MANAGEMENT */
+			if (player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.LEFT)) {
 					left.Grip ();
 				}
@@ -78,19 +79,31 @@ public class HotdogController : PlayerController {
 				if (pi.GetTouch (TouchPosition.RIGHT)) {
 					right.Grip ();
 				}
+			}
 
+
+			/* KETCHUP CANNON */
+			if(isSpecial && flyDirection.magnitude >= 0.5f) {
+				rbLeft.AddForce (flyDirection);
+			}
+		}
+	}
+
+	protected override void Update() {
+		base.Update ();
+		if (!dead) {
+			if(player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.LEFT) || pi.GetTouch (TouchPosition.RIGHT)) {
 					player.AddStamina (GRIP_RATE * Time.deltaTime);
 				}
 			}
 
-
 			bool animateKetchup = false;
 			isSpecial = false;
-			if (player.stamina > 4) {
+			if (player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					if (flyDirection.magnitude < 1f) {
-						flyDirection = transform.forward * SPECIAL_SPEED * Time.deltaTime;
+						flyDirection = transform.forward * SPECIAL_SPEED;
 						KillVelocity (transform, false);
 					}
 					rbLeft.AddForce (flyDirection);

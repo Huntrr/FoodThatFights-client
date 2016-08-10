@@ -49,25 +49,25 @@ public class TotController : PlayerController {
 
 	}
 
-	protected override void Update() {
-		base.Update ();
+	protected override void FixedUpdate() {
+		base.FixedUpdate();
 
-		if (!dead) {
-			if (camera != null) {
+		if(!dead) {
+			/* MOVEMENT */
+			if(player.stamina > 0 && camera != null) {
 				Vector3 forward = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;
 				Vector3 left = Vector3.ProjectOnPlane (camera.transform.forward, Vector3.up).normalized;
 
 				Debug.DrawRay (rb.position, forward * 100, Color.red, 0.01f, true);
 				Debug.DrawRay (rb.position, left * 100, Color.red, 0.01f, true);
-				if (player.stamina > 0) {
-					rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * SPEED * Time.deltaTime, ForceMode.Acceleration);
-					rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -SPEED * Time.deltaTime, ForceMode.Acceleration);
-				}
 
+				rb.AddTorque (left * pi.GetRotation (PhoneAxis.Y) * SPEED, ForceMode.Acceleration);
+				rb.AddTorque (forward * pi.GetRotation (PhoneAxis.X) * -SPEED, ForceMode.Acceleration);
 			}
 
 
-			if (player.stamina > 5) {
+			/* TOT BOMBS */
+			if (player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					// explode all bombs
 					if (!centerPressed) {

@@ -111,9 +111,9 @@ public class PlayerController : MonoBehaviour {
 		Debug.Log ("SPAWN AT " + localPoint.ToString ());
 		return localPoint;
 	}
-		
-	protected virtual void Update() {
-		if (!dead) {
+
+	protected virtual void LateUpdate() {
+		if(!dead) {
 			UILives.text = "\u2665" + player.lives;
 			UIStamina.value = (float)player.stamina / (float)player.maxStamina;
 			UIObj.transform.position = transform.position + Vector3.up * distToGround * 4;
@@ -123,14 +123,29 @@ public class PlayerController : MonoBehaviour {
 				UIObj.transform.LookAt (camera.transform.position - v); 
 				UIObj.transform.Rotate (0, 180, 0);
 			}
+		}
+	}
 
-			if (player.stamina >= JUMP_COST) {
-				if (pi.GetMagnitude () > 6 && IsGrounded ()) {
-					rb.AddForce (new Vector3 (0, JUMP_STRENGTH, 0) * Time.deltaTime, ForceMode.Acceleration);
-					player.AddStamina (-JUMP_COST);
-				}
+	protected virtual void FixedUpdate() {
+		if(!dead) {
+			if (player.stamina >= JUMP_COST && pi.GetMagnitude() > 6 && IsGrounded()) {
+				rb.AddForce (new Vector3 (0, JUMP_STRENGTH, 0), ForceMode.Acceleration);
+				player.AddStamina (-JUMP_COST);
 			}
-
+		} else {
+			if (respawnTimer <= 0) {
+				rb.isKinematic = true;
+				player.stamina = player.maxStamina;
+				transform.position = GetSpawn ();
+				Play ();
+				rb.MovePosition (GetSpawn ());
+				dead = false;
+			}
+		}
+	}
+		
+	protected virtual void Update() {
+		if (!dead) {
 			if (player.knockout <= 0) {
 				player.AddStamina (REGEN_RATE * Time.deltaTime);
 			} else {
@@ -140,7 +155,7 @@ public class PlayerController : MonoBehaviour {
 					player.AddStamina (KNOCKOUT_REGEN);
 				}
 			}
-			
+
 
 			if (player.stamina <= 10) {
 				UIFill.Color (Color.red);
@@ -151,14 +166,6 @@ public class PlayerController : MonoBehaviour {
 			}
 		} else {
 			respawnTimer -= Time.deltaTime;
-			if (respawnTimer <= 0) {
-				rb.isKinematic = true;
-				player.stamina = player.maxStamina;
-				transform.position = GetSpawn ();
-				Play ();
-				rb.MovePosition (GetSpawn ());
-				dead = false;
-			}
 		}
 	}
 
@@ -230,12 +237,12 @@ public class PlayerController : MonoBehaviour {
 		//if offsetRay and rotateAxis are "close", then torque the rigidbody
 		float THRESHOLD = 25f; // probably too much
 		if (Mathf.Abs (Vector3.Angle (rotateAxis, offsetRay)) < THRESHOLD || Mathf.Abs (Vector3.Angle (rotateAxis, -offsetRay)) < THRESHOLD) {
-			corner.AddTorque (rotateAxis.normalized * magnitude * -torqueMultiplier * Time.deltaTime, ForceMode.Acceleration);
+			corner.AddTorque (rotateAxis.normalized * magnitude * -torqueMultiplier, ForceMode.Acceleration);
 		} else {
 			// otherwise add a force along the normal
 			Vector3 normal = Vector3.Cross(offsetRay, rotateAxis).normalized;
 			Debug.DrawRay (corner.position, normal * 20, Color.green, 0.1f);
-			corner.AddForce (normal * magnitude * multiplier * Time.deltaTime);
+			corner.AddForce (normal * magnitude * multiplier);
 		}
 	}
 
@@ -272,7 +279,7 @@ public class PlayerController : MonoBehaviour {
 	public void TriggerCollision(Rigidbody thisRb, Collision c) {
 		if (!c.gameObject.CompareTag ("Bomb") && !IsGrabbing(c.rigidbody)) {
 			// already guaranteed we need to take damage. figure out how much
-			float intensity = (c.rigidbody.velocity.magnitude - rb.velocity.magnitude) * 1.5f;
+			float intensity = Mathf.Abs(c.rigidbody.velocity.magnitude - rb.velocity.magnitude) * 1.25f;
 
 			Debug.Log ("attempted intensity: " + intensity);
 			intensity = Mathf.Clamp (intensity, 0, 80);

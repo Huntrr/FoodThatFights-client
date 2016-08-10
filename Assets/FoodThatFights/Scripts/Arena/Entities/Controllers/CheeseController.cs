@@ -60,25 +60,21 @@ public class CheeseController : PlayerController {
 		*/
 	}
 
-	protected override void Update() {
-		base.Update ();
-
-		UIObj.transform.position = transform.position + Vector3.up * 4f;
-
-		if (!dead) {
-			if (camera != null) {
-
+	protected override void FixedUpdate() {
+		base.FixedUpdate();
+		
+		if(!dead) {
+			/* MOVEMENT */
+			if(camera != null && player.stamina > 0) {
 				Vector3 outAxis = Vector3.ProjectOnPlane (camera.transform.forward * -1, Vector3.up).normalized;
 				Vector3 acrossAxis = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;
 
-				if (player.stamina > 0) {
-					HandleMotion (pi.GetRotation (PhoneAxis.Y), outAxis);
-					HandleMotion (pi.GetRotation (PhoneAxis.X), acrossAxis);
-				}
-
+				HandleMotion (pi.GetRotation (PhoneAxis.Y), outAxis);
+				HandleMotion (pi.GetRotation (PhoneAxis.X), acrossAxis);
 			}
 
-			if (player.stamina >= 3) {
+			/* GRABBERS */
+			if (player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.TOP_LEFT)) {
 					TLg.Grip ();
 				}
@@ -94,7 +90,20 @@ public class CheeseController : PlayerController {
 				if (pi.GetTouch (TouchPosition.BOTTOM_RIGHT)) {
 					BRg.Grip ();
 				}
+			}
+		}
+	}
 
+	protected override void LateUpdate() {
+		base.LateUpdate();
+
+		UIObj.transform.position = transform.position + Vector3.up * 4f;
+	}
+
+	protected override void Update() {
+		base.Update ();
+		if (!dead) {
+			if (player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.LEFT) || pi.GetTouch (TouchPosition.RIGHT)) {
 					player.AddStamina (GRIP_RATE * Time.deltaTime);
 				}
@@ -102,7 +111,7 @@ public class CheeseController : PlayerController {
 
 
 			isSpecial = false;
-			if (player.stamina > 4) {
+			if (player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					isSpecial = true;
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
@@ -162,7 +171,6 @@ public class CheeseController : PlayerController {
 						//cj.projectionDistance = 0f;
 						cj.connectedBody = rb;
 						cj.autoConfigureConnectedAnchor = true;
-
 					}
 				}
 			}
