@@ -53,6 +53,7 @@ public class Menu : MonoBehaviour {
 		socket.On("DEL PLAYER", socketDeletePlayer);
 		socket.On("NAME PLAYER", socketNamePlayer);
 		socket.On("CHAR PLAYER", socketCharPlayer);
+		socket.On("COLOR PLAYER", socketUpdateColor);
 		socket.On("OPTION", socketUpdateOptions);
 		socket.On ("GOTO LEVEL", socketGotoLevel);
 		socket.On ("GOTO CHAR", socketGotoChar);
@@ -94,8 +95,8 @@ public class Menu : MonoBehaviour {
 
 	void UpdateLevels() {
 		string result = "";
-		foreach (Level l in State.levels.Values) {
-			if (l.id == State.level.id) {
+		foreach (LevelInfo l in State.levelConstructor.levels) {
+			if (l.slug == State.level.slug) {
 				result += ">>> " + l.ToString () + " <<<";
 			} else {
 				result += l.ToString ();
@@ -117,8 +118,39 @@ public class Menu : MonoBehaviour {
 		}
 
 		string result = "";
-		foreach(Player p in players.Values) {
-			result += p.ToString () + "\t-\t";
+		if(!State.teams) {
+			foreach(Player p in players.Values) {
+				result += p.ToString () + "\t-\t";
+			}
+			result = result.Substring(0, result.Length - 2);
+		} else {
+			Dictionary<string, List<Player>> playersByTeam = new Dictionary<string, List<Player>>();
+			foreach(Player p in players.Values) {
+				string team = p.color.ToLower();
+				if(!playersByTeam.ContainsKey(team)) {
+					playersByTeam.Add(team, new List<Player>());
+				}
+
+				List<Player> playersOnTeam = null;
+				playersByTeam.TryGetValue(team, out playersOnTeam);
+				if(playersOnTeam != null) {
+					playersOnTeam.Add(p);
+				}
+			}
+
+			foreach(string team in playersByTeam.Keys) {
+				result += "> " + team.ToUpper() + " TEAM: ";
+				List<Player> playersOnTeam = null;
+				playersByTeam.TryGetValue(team, out playersOnTeam);
+				if(playersOnTeam != null) {
+					foreach(Player p in playersOnTeam) {
+						result += p.ToString () + "\t-\t";
+					}
+					result = result.Substring(0, result.Length - 2);
+				}
+
+				result += "\n";
+			}
 		}
 
 		return result;
@@ -168,6 +200,8 @@ public class Menu : MonoBehaviour {
 			selectionText.text = "Level Selection: RANDOM";
 			break;
 		}
+
+		UpdatePlayers();
 	}
 
 
@@ -177,9 +211,10 @@ public class Menu : MonoBehaviour {
 		Debug.Log("got ADD PLAYER: " + e.data);
 		string id = e.data.GetField("id").ToString().Trim('"');
 		string name = e.data.GetField("name").ToString().Trim('"');
+		string color = e.data.GetField("color").ToString().Trim('"');
 
 		if(NoHost()) {
-			players.Add(id, new Player(name, id, true));
+			players.Add(id, new Player(name, id, true, color));
 			Dictionary<string, string> data = new Dictionary<string, string>();
 			data["type"] = "MAKE HOST";
 			data["id"] = id;
@@ -187,12 +222,23 @@ public class Menu : MonoBehaviour {
 			socket.Emit("WHISPER", new JSONObject(data));
 			Debug.Log("MAKING HOST");
 		} else {
-			players.Add(id, new Player(name, id, false));
+			players.Add(id, new Player(name, id, false, color));
 			Debug.Log("NOT making host");
 		}
 
+		State.DispatchLevelsAndCharacters(socket, id);
 		UpdatePlayers ();
 	}
+
+	void socketUpdateColor(SocketIOEvent e) {
+		Debug.Log("got COLOR PLAYER: " + e.data);
+		string id = e.data.GetField("id").ToString().Trim('"');
+		string color = e.data.GetField("color").ToString().Trim('"');
+		players[id].color = color;
+
+		UpdatePlayers();
+	}
+	
 
 	void socketDeletePlayer(SocketIOEvent e) {
 		Debug.Log("got DEL PLAYER: " + e.data);
@@ -246,10 +292,11 @@ public class Menu : MonoBehaviour {
 		Debug.Log ("got LEVEL SELECT: " + e.data);
 		string slug = e.data.GetField ("slug").ToString ().Trim ('"');
 
-		State.levels.TryGetValue (slug, out State.level);
+		State.level = State.levelConstructor.GetInfo(slug);
 		Dictionary<string, string> data = new Dictionary<string, string>();
 		data ["type"] = "UPDATE LEVEL";
 		data ["name"] = State.level.ToString();
+		data ["slug"] = State.level.slug;
 		socket.Emit ("BROADCAST", new JSONObject(data));
 		UpdateLevels ();
 	}
@@ -289,6 +336,10 @@ public class Menu : MonoBehaviour {
 
 			case "koth":
 				State.mode = State.GameMode.KingOfTheDill;
+				break;
+			
+			case "race":
+				State.mode = State.GameMode.Race;
 				break;
 			}
 

@@ -59,7 +59,7 @@ public class HotdogController : PlayerController {
 	protected override void FixedUpdate() {
 		base.FixedUpdate();
 
-		if(!dead) {
+		if(!dead && Time.timeScale > 0) {
 			/* MOVEMENT CONTROLS */
 			if (camera != null && player.stamina > 0 && flyDirection.magnitude < 1f) {
 				Vector3 outAxis = Vector3.ProjectOnPlane (camera.transform.forward * -1, Vector3.up).normalized;
@@ -91,7 +91,7 @@ public class HotdogController : PlayerController {
 
 	protected override void Update() {
 		base.Update ();
-		if (!dead) {
+		if (!dead && Time.timeScale > 0) {
 			if(player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.LEFT) || pi.GetTouch (TouchPosition.RIGHT)) {
 					player.AddStamina (GRIP_RATE * Time.deltaTime);

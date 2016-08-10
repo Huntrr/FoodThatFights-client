@@ -1,5 +1,4 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class CondimentLoader : MonoBehaviour
 {
@@ -12,7 +11,7 @@ public class CondimentLoader : MonoBehaviour
 	}
 
 	public void SpawnCondiments() {
-		SpawnCondiments (State.level.numCondiments);
+		SpawnCondiments (State.level.GetNumCondiments());
 	}
 
 	public void SpawnCondiments(int num) {

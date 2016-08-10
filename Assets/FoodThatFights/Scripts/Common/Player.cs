@@ -14,7 +14,7 @@ public class Player
 	public float knockout = 0;
 	public int lives;
 	public int score;
-	public Color color;
+	public string color;
 
 	public void AddStamina(float amnt) {
 		if (knockout <= 0) {
@@ -26,12 +26,12 @@ public class Player
 		}
 	}
 
-	public Player (string name, string id, bool host)
+	public Player (string name, string id, bool host, string color)
 	{
 		this.name = name;
 		this.id = id;
 		this.host = host;
-		this.color = RandomColor();
+		this.color = color;
 	}
 
 	Color RandomColor() {
@@ -41,41 +41,27 @@ public class Player
 		return new Color(red, green, blue);
 	}
 
-	string GetHexColor() {
-		string r = ((int)color.r).ToString("x2");
-		string g = ((int)color.g).ToString("x2");
-		string b = ((int)color.g).ToString("x2");
+	string GetHexColor(Color c) {
+		string r = ((int)c.r).ToString("x2");
+		string g = ((int)c.g).ToString("x2");
+		string b = ((int)c.g).ToString("x2");
 		return "#" + r + g + b;
 	}
 		
 	public override string ToString() {
-		return "<color=" + GetHexColor() + ">" + name + " (" + slugToName (slug) + ")</color>";
+		return "<color=" + color.ToLower() + ">" + name + " (" + State.characterConstructor.NameFromSlug(slug) + ")</color>";
 	}
 
 	public string GetFormattedName() {
-		return "<color=" + GetHexColor() + ">" + name + "</color>";
+		return "<color=" + color.ToLower() + ">" + name + "</color>";
 	}
 
-	public string slugToName(string slug) {
-		switch (slug) {
-		case "hotdog":
-			return "Hot Diggity";
-			break;
-
-		case "mango":
-			return "Mango Tango";
-			break;
-
-		case "cheese":
-			return "Say Cheese!";
-			break;
-
-		case "tots":
-			return "Tate";
-			break;
+	public string FormatAsWinner() {
+		if(State.teams) {
+			return "<color=" + color.ToLower() + ">" + color.ToUpper() + " TEAM</color>";
+		} else {
+			return GetFormattedName();
 		}
-
-		return "undefined";
 	}
 }
 

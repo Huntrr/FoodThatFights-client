@@ -1,18 +1,8 @@
 ﻿using UnityEngine;
-using System.Collections;
 
+/* adapter for whatever level loading system i decide to use today */
 public class LevelLoader : MonoBehaviour {
-	public GameObject RoundTable;
-
-
 	public GameObject Load(string slug) {
-		switch (slug) {
-		case "round":
-			return RoundTable;
-			break;
-
-		}
-
-		return RoundTable;
+		return State.levelConstructor.GetInfo(slug).gameObject;
 	}
 }

@@ -63,7 +63,7 @@ public class CheeseController : PlayerController {
 	protected override void FixedUpdate() {
 		base.FixedUpdate();
 		
-		if(!dead) {
+		if(!dead && Time.timeScale > 0) {
 			/* MOVEMENT */
 			if(camera != null && player.stamina > 0) {
 				Vector3 outAxis = Vector3.ProjectOnPlane (camera.transform.forward * -1, Vector3.up).normalized;
@@ -102,7 +102,7 @@ public class CheeseController : PlayerController {
 
 	protected override void Update() {
 		base.Update ();
-		if (!dead) {
+		if (!dead && Time.timeScale > 0) {
 			if (player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.LEFT) || pi.GetTouch (TouchPosition.RIGHT)) {
 					player.AddStamina (GRIP_RATE * Time.deltaTime);

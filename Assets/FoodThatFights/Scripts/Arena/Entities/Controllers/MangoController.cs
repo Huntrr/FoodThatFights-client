@@ -3,10 +3,8 @@ using System.Collections;
 
 public class MangoController : PlayerController {
 	Grabber grabber;
-	Rigidbody rbGrabber;
 
 	Grabber secondGrabber;
-	Rigidbody rbSecondGrabber;
 	AudioSource audioSource;
 
 	bool isSpecial = false;
@@ -34,10 +32,8 @@ public class MangoController : PlayerController {
 		base.Start ();
 		audioSource = GetComponent<AudioSource> ();
 		grabber = transform.Find ("Left").GetComponent<Grabber> ();
-		rbGrabber = grabber.GetComponent<Rigidbody> ();
 
 		secondGrabber = transform.Find ("Right").GetComponent<Grabber> ();
-		rbSecondGrabber = secondGrabber.GetComponent<Rigidbody> ();
 
 		/*SPEED = 90f;
 		SPECIAL_SPEED = 100f;
@@ -61,7 +57,7 @@ public class MangoController : PlayerController {
 	protected override void FixedUpdate() {
 		base.FixedUpdate();
 
-		if(!dead) {
+		if(!dead && Time.timeScale > 0) {
 			if(camera != null && player.stamina > 0) {
 				/* MOVEMENT */
 				Vector3 forward = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;
@@ -125,7 +121,7 @@ public class MangoController : PlayerController {
 	protected override void Update() {
 		base.Update();
 
-		if(!dead) {
+		if(!dead && Time.timeScale > 0) {
 			if(player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.LEFT) || pi.GetTouch (TouchPosition.RIGHT)) {
 					player.AddStamina (GRIP_RATE * Time.deltaTime);

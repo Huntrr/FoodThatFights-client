@@ -52,7 +52,7 @@ public class TotController : PlayerController {
 	protected override void FixedUpdate() {
 		base.FixedUpdate();
 
-		if(!dead) {
+		if(!dead && Time.timeScale > 0) {
 			/* MOVEMENT */
 			if(player.stamina > 0 && camera != null) {
 				Vector3 forward = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;

@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Collections;
+using SocketIO;
 using System.Linq;
 using System.Collections.Generic;
 
@@ -19,27 +19,28 @@ public class State
 	public static Player lastLoser = null;
 	public static Player lastWinner = null;
 
-	public static Level level;
+	public static LevelInfo level;
 
 	public static Random rnd = new Random();
 
 	public static Dictionary<String, Player> players = new Dictionary<string, Player>();
-	public static Dictionary<String, Level> levels = new Dictionary<string, Level> ();
+	public static LevelConstructor levelConstructor;
+	public static CharacterConstructor characterConstructor;
 
 
 	public static float GetDamagePercent() {
 		return ((float)damageRatio) / 100f;
 	}
 
+	public static void SetLevelConstructor(LevelConstructor c) {
+		levelConstructor = c;
+		if(levelConstructor.levels.Length > 0) {
+			level = levelConstructor.levels[0];
+		}
+	}
 
-	static State() {
-		levels.Add ("round", new Level ("Round Table", 0, "round"));
-		levels.Add ("long", new Level ("Long Table", 1, "long"));
-		levels.Add ("sink", new Level ("The Kitchen Sink", 2, "sink"));
-		levels.Add ("fryer", new Level ("Deep Fried", 3, "fryer"));
-		levels.Add ("pantry", new Level ("The Pantry", 4, "pantry"));
-
-		levels.TryGetValue ("round", out level);
+	public static void SetCharacterConstructor(CharacterConstructor c) {
+		characterConstructor = c;
 	}
 
 	public static void Reset() {
@@ -47,7 +48,7 @@ public class State
 	}
 
 	public enum GameMode {
-		Deathmatch, CaptureTheBag, KingOfTheDill
+		Deathmatch, CaptureTheBag, KingOfTheDill, Race
 	}
 
 	public enum LevelSelection {
@@ -58,11 +59,9 @@ public class State
 		switch (levelSelection) {
 		case LevelSelection.ALL_PICK:
 			return null;
-			break;
 
 		case LevelSelection.HOST_PICKS:
 			return GetHost ();
-			break;
 
 		case LevelSelection.LOSER_PICKS:
 			if (lastLoser == null) {
@@ -70,7 +69,6 @@ public class State
 			} else {
 				return players.ContainsKey (lastLoser.id) ? lastLoser : GetHost ();
 			}
-			break;
 
 		case LevelSelection.WINNER_PICKS:
 			if (lastWinner == null) {
@@ -78,11 +76,9 @@ public class State
 			} else {
 				return players.ContainsKey (lastWinner.id) ? lastWinner : GetHost ();
 			}
-			break;
 
 		case LevelSelection.RANDOM:
 			return players.ElementAt (rnd.Next (0, players.Count)).Value;
-		break;
 		}
 
 		return null;
@@ -95,5 +91,32 @@ public class State
 			}
 		}
 		return null;
+	}
+
+	public static void DispatchLevelsAndCharacters(SocketIOComponent socket, string id) {
+		// first do levels
+		Dictionary<string, string> clearCommand = new Dictionary<string, string>();
+		clearCommand["type"] = "CLEAR DATA";
+		clearCommand["id"] = id;
+		socket.Emit("WHISPER", new JSONObject(clearCommand));
+		foreach(LevelInfo l in levelConstructor.levels) {
+			Dictionary<string, string> data = new Dictionary<string, string>();
+			data ["type"] = "NEW LEVEL";
+			data ["name"] = l.niceName;
+			data ["slug"] = l.slug;
+			data ["id"] = id;
+			socket.Emit ("WHISPER", new JSONObject (data));
+		}
+
+		// then chars
+		foreach(CharacterInfo l in characterConstructor.characters) {
+			Dictionary<string, string> data = new Dictionary<string, string>();
+			data ["type"] = "NEW CHARACTER";
+			data ["name"] = l.niceName;
+			data ["food"] = l.food;
+			data ["slug"] = l.slug;
+			data ["id"] = id;
+			socket.Emit ("WHISPER", new JSONObject (data));
+		}
 	}
 }

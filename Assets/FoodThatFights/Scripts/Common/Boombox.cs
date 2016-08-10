@@ -4,7 +4,7 @@ using System.Collections;
 public class Boombox : MonoBehaviour {
 	protected static Boombox instance;
 
-	public string name = "default";
+	public string identifier = "default";
 	private bool oncePer = false;
 	protected float MaxVol = 0.2f;
 	AudioSource audioSource;
@@ -35,7 +35,7 @@ public class Boombox : MonoBehaviour {
 	}
 
 	public string GetName() {
-		return name;
+		return identifier;
 	}
 
 	void SetNewInstance() {
@@ -58,7 +58,7 @@ public class Boombox : MonoBehaviour {
 			audioSource = GetComponent<AudioSource> ();
 		}
 
-		if (instance != null && instance.GetName ().Equals (name)) {
+		if (instance != null && instance.GetName ().Equals (identifier)) {
 			// if the same music player already exists
 			Destroy (this.gameObject);
 			return;

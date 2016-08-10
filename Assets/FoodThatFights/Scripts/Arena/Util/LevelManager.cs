@@ -143,6 +143,18 @@ public class LevelManager : MonoBehaviour
 		return numPlayers;
 	}
 
+	public int TeamsLeft() {
+		int numPlayers = 0;
+		HashSet<string> teams = new HashSet<string>();
+		foreach (Player p in State.players.Values) {
+			if (p.lives > 0) {
+				teams.Add(p.color);
+			}
+		}
+
+		return teams.Count;
+	}
+
 	public void EndGame() {
 		if (gameOver) {
 			el.Back ();
@@ -154,8 +166,13 @@ public class LevelManager : MonoBehaviour
 
 			List<Player> winners = GetWinners ();
 			string winnerStr = "";
+			HashSet<string> collapsedWinners = new HashSet<string>();
 			foreach(Player p in winners) {
-				winnerStr = winnerStr + ", " + p.name;
+				collapsedWinners.Add(p.FormatAsWinner());
+			}
+
+			foreach(string s in collapsedWinners) {
+				winnerStr = winnerStr + ", " + s;
 			}
 
 			if (winners.Count > 0) {

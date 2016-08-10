@@ -113,7 +113,7 @@ public class PlayerController : MonoBehaviour {
 	}
 
 	protected virtual void LateUpdate() {
-		if(!dead) {
+		if(!dead && Time.timeScale > 0) {
 			UILives.text = "\u2665" + player.lives;
 			UIStamina.value = (float)player.stamina / (float)player.maxStamina;
 			UIObj.transform.position = transform.position + Vector3.up * distToGround * 4;
@@ -127,7 +127,7 @@ public class PlayerController : MonoBehaviour {
 	}
 
 	protected virtual void FixedUpdate() {
-		if(!dead) {
+		if(!dead && Time.timeScale > 0) {
 			if (player.stamina >= JUMP_COST && pi.GetMagnitude() > 6 && IsGrounded()) {
 				rb.AddForce (new Vector3 (0, JUMP_STRENGTH, 0), ForceMode.Acceleration);
 				player.AddStamina (-JUMP_COST);
@@ -145,7 +145,7 @@ public class PlayerController : MonoBehaviour {
 	}
 		
 	protected virtual void Update() {
-		if (!dead) {
+		if (!dead && Time.timeScale > 0) {
 			if (player.knockout <= 0) {
 				player.AddStamina (REGEN_RATE * Time.deltaTime);
 			} else {
@@ -197,8 +197,10 @@ public class PlayerController : MonoBehaviour {
 				Freeze ();
 			}
 
-			if (levelManager != null && levelManager.PlayersLeft () <= 1) {
-				levelManager.EndGame ();
+			if (levelManager != null) {
+				if (levelManager.PlayersLeft () <= 1 || (levelManager.TeamsLeft() <= 1 && State.teams)) {
+					levelManager.EndGame ();
+				}
 			}
 		}
 	}
