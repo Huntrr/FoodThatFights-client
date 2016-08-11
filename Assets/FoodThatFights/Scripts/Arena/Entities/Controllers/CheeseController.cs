@@ -22,6 +22,9 @@ public class CheeseController : PlayerController {
 	[Tooltip("A multiplier on the amount of force applied to the cheese corners on movement")]
 	public float FORCE_MULTIPLIER; // multiplier for the amount of speed to torque the cheese with
 
+	[Tooltip("A multiplier on the amount of speed applied in swinging when cheese string is active")]
+	public float SPECIAL_SPEED;
+
 	[Header("Prefabs")]
 	public GameObject CheeseStringPrefab;
 
@@ -64,11 +67,20 @@ public class CheeseController : PlayerController {
 		if(!dead && Time.timeScale > 0) {
 			/* MOVEMENT */
 			if(camera != null && player.stamina > 0) {
-				Vector3 outAxis = Vector3.ProjectOnPlane (camera.transform.forward * -1, Vector3.up).normalized;
-				Vector3 acrossAxis = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;
+				if (!isSpecial) {
+					Vector3 outAxis = Vector3.ProjectOnPlane (camera.transform.forward * -1, Vector3.up).normalized;
+					Vector3 acrossAxis = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;
 
-				HandleMotion (pi.GetRotation (PhoneAxis.Y), outAxis);
-				HandleMotion (pi.GetRotation (PhoneAxis.X), acrossAxis);
+					HandleMotion (pi.GetRotation (PhoneAxis.Y), outAxis);
+					HandleMotion (pi.GetRotation (PhoneAxis.X), acrossAxis);
+				} else {
+					/* MANGOCOPTER LATERIAL MOVEMENT adapted to cheese*/
+					Vector3 forward = Vector3.ProjectOnPlane (camera.transform.right, Vector3.up).normalized;
+					Vector3 left = Vector3.ProjectOnPlane (camera.transform.forward, Vector3.up).normalized;
+
+					rb.AddForce (forward * pi.GetRotation (PhoneAxis.Y) * -SPECIAL_SPEED, ForceMode.Acceleration);
+					rb.AddForce (left * pi.GetRotation (PhoneAxis.X) * -SPECIAL_SPEED, ForceMode.Acceleration);
+				}
 			}
 
 			/* GRABBERS */

@@ -66,7 +66,7 @@ public class PlayerController : MonoBehaviour {
 
 	public void SetPlayer(Player p) {
 		player = p;
-		pi = p.input;
+		pi = p.GetAdjustedInput();
 
 		if (UIObj == null) {
 			UIObj = (Canvas)Instantiate (UI);

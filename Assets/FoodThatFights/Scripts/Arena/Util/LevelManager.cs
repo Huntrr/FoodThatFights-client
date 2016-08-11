@@ -35,6 +35,7 @@ public class LevelManager : MonoBehaviour
 		// spawn level
 		stage = (GameObject)Instantiate (levelLoader.Load(State.level.slug));
 		Time.timeScale = 1f;
+		Physics.gravity = Vector3.down * State.gravity;
 
 		condLoader = stage.GetComponent<CondimentLoader>();
 

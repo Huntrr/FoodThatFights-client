@@ -21,7 +21,7 @@ public class Player
 			stamina = Math.Min (maxStamina, Math.Max (0, stamina + amnt));
 
 			if (amnt < 0 && stamina == 0) {
-				knockout = State.rnd.Next (3, 8);
+				knockout = State.rnd.Next (5, 12);
 			}
 		}
 	}
@@ -34,6 +34,10 @@ public class Player
 		this.color = color;
 	}
 
+	public PInput GetAdjustedInput() {
+		return new PInputAdjusted(input);
+	}
+	
 	Color RandomColor() {
 		int red = State.rnd.Next(0, 6) * 51;
 		int green = State.rnd.Next(0, 6) * 51;
@@ -49,7 +53,7 @@ public class Player
 	}
 		
 	public override string ToString() {
-		return "<color=" + color.ToLower() + ">" + name + " (" + State.characterConstructor.NameFromSlug(slug) + ")</color>";
+		return "<color=" + color.ToLower() + ">" + (host ? "<b><i>@</i></b>" : "") + name + " (" + State.characterConstructor.NameFromSlug(slug) + ")</color>";
 	}
 
 	public string GetFormattedName() {

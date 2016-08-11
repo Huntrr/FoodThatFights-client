@@ -4,7 +4,7 @@ using System.Collections.Generic;
 public class Bomb : MonoBehaviour
 {
 	private float radius = 20f;
-	private float power = 20000f;
+	private float power = 25000f;
 	private AudioSource audioSource;
 
 	void Start () {

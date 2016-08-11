@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 public class PInput
 {
@@ -26,6 +27,9 @@ public class PInput
 	private float gamma = 0f;
 
 	private float interval = 0f;
+
+	public const float MAX_ROTATION = 60f;
+	public const float MIN_ROTATION = 5f;
 
 	public void UpdateControls(JSONObject diff) {
 		for(int i = 0; i < diff.list.Count; i++){
@@ -70,11 +74,15 @@ public class PInput
 				break;
 
 			case "tiltLR":
-				LR = j.n;
+				if(Mathf.Abs(j.n) <= MAX_ROTATION) {
+					LR = j.n;
+				}
 				break;
 
 			case "tiltFB":
-				FB = j.n;
+				if(Mathf.Abs(j.n) <= MAX_ROTATION) {
+					FB = j.n;
+				}
 				break;
 
 			case "dir":
@@ -101,7 +109,7 @@ public class PInput
 		}
 	}
 
-	public Boolean GetTouch(TouchPosition tp) {
+	public virtual Boolean GetTouch(TouchPosition tp) {
 		switch (tp) {
 		case TouchPosition.RIGHT:
 			return right;
@@ -134,7 +142,7 @@ public class PInput
 		return false;
 	}
 
-	public float GetRotation(PhoneAxis a) {
+	public virtual float GetRotation(PhoneAxis a) {
 		// assumes phone is sideways (y is axis from left edge to right edge, x is axis from top to bottom, z is from phone out)
 		switch (a) {
 		case PhoneAxis.X:
@@ -150,7 +158,7 @@ public class PInput
 		return 0f;
 	}
 
-	public float GetAcceleration(PhoneAxis a) {
+	public virtual float GetAcceleration(PhoneAxis a) {
 		// assumes phone is sideways (y is axis from left edge to right edge, x is axis from top to bottom, z is from phone out)
 		switch (a) {
 		case PhoneAxis.X:
@@ -166,7 +174,7 @@ public class PInput
 		return 0f;
 	}
 
-	public float GetMagnitude() {
+	public virtual float GetMagnitude() {
 		return (float) Math.Sqrt(accelX * accelX + accelY * accelY + accelZ * accelZ);
 	}
 }

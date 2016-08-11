@@ -15,6 +15,7 @@ public class State
 	public static int damageRatio = 100;
 	public static bool condiments = true;
 	public static LevelSelection levelSelection = LevelSelection.HOST_PICKS;
+	public static int gravity = 70;
 
 	public static Player lastLoser = null;
 	public static Player lastWinner = null;

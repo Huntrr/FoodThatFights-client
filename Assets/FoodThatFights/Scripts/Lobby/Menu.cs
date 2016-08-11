@@ -25,6 +25,7 @@ public class Menu : MonoBehaviour {
 	public Text damText;
 	public Text condimentsText;
 	public Text selectionText;
+	public Text gravityText;
 
 	public Text levelSelection;
 
@@ -173,6 +174,8 @@ public class Menu : MonoBehaviour {
 			break;
 		}
 
+		gravityText.text = "Grav: " + (State.gravity.ToString()) + "cm/s^2";
+
 		timeText.text = "Time: " + (State.time < 1 ? "\u221E" : Convert.ToString(State.time));
 
 		damText.text = "Dam. %: " + (State.damageRatio);
@@ -181,19 +184,19 @@ public class Menu : MonoBehaviour {
 
 		switch(State.levelSelection) {
 		case State.LevelSelection.ALL_PICK:
-			selectionText.text = "Level Selection: ALL PICK";
+			selectionText.text = "Lvl Select: ALL PICK";
 			break;
 
 		case State.LevelSelection.HOST_PICKS:
-			selectionText.text = "Level Selection: HOST PICKS";
+			selectionText.text = "Lvl Select: HOST PICKS";
 			break;
 
 		case State.LevelSelection.WINNER_PICKS:
-			selectionText.text = "Level Selection: WINNER PICKS";
+			selectionText.text = "Lvl Select: WINNER PICKS";
 			break;
 
 		case State.LevelSelection.LOSER_PICKS:
-			selectionText.text = "Level Selection: LOSER PICKS";
+			selectionText.text = "Lvl Select: LOSER PICKS";
 			break;
 
 		case State.LevelSelection.RANDOM:
@@ -376,6 +379,10 @@ public class Menu : MonoBehaviour {
 				State.levelSelection = State.LevelSelection.RANDOM;
 				break;
 			}
+			break;
+		
+		case "gravity":
+			State.gravity = integer;
 			break;
 		}
 

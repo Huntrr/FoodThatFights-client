@@ -13,6 +13,7 @@ public class OptionsMenu : MonoBehaviour {
 
 	public Toggle antialiasing;
 	public Toggle bloom;
+	public Toggle blur;
 
 	private Resolution[] reses;
 
@@ -91,6 +92,12 @@ public class OptionsMenu : MonoBehaviour {
 		bloom.onValueChanged.AddListener((val) => {
 			Debug.Log("Setting bloom to: " + val);
 			Options.Bloom = val;
+		});
+
+		blur.isOn = Options.Blur;
+		blur.onValueChanged.AddListener((val) => {
+			Debug.Log("Setting blur to: " + val);
+			Options.Blur = val;
 		});
 	}
 }

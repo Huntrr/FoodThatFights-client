@@ -125,6 +125,18 @@ public class Options {
 		}
 	}
 
+	private static bool blur;
+	public static bool Blur
+	{
+		get {
+			return blur;
+		}
+		set {
+			blur = value;
+			PlayerPrefs.SetInt("blur", value ? 1 : 0);
+		}
+	}
+
 	static Options() {
 		MasterVolume = PlayerPrefs.GetFloat("master volume", 1.0f);
 		MusicVolume = PlayerPrefs.GetFloat("music volume", 0.5f);
@@ -139,5 +151,7 @@ public class Options {
 		Fullscreen = PlayerPrefs.GetInt("fullscreen", 1) == 1;
 		Antialiasing = PlayerPrefs.GetInt("antialiasing", 1) == 1;
 		Bloom = PlayerPrefs.GetInt("bloom", 1) == 1;
+
+		Blur = PlayerPrefs.GetInt("blur", 1) == 1;
 	}
 }

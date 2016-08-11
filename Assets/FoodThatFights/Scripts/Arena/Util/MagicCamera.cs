@@ -27,6 +27,11 @@ public class MagicCamera : MonoBehaviour {
 		if(antialias != null) {
 			antialias.enabled = Options.Antialiasing;
 		} 
+
+		UnityStandardAssets.ImageEffects.MotionBlur blur = GetComponent<UnityStandardAssets.ImageEffects.MotionBlur>();
+		if(blur != null) {
+			blur.enabled = Options.Blur;
+		} 
 	}
 	
 	// Update is called once per frame
