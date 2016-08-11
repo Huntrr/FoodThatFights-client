@@ -6,7 +6,6 @@ public class Boombox : MonoBehaviour {
 
 	public string identifier = "default";
 	private bool oncePer = false;
-	protected float MaxVol = 0.2f;
 	AudioSource audioSource;
 	public AudioClip[] music;
 
@@ -20,8 +19,9 @@ public class Boombox : MonoBehaviour {
 		if (!audioSource.isPlaying && instance == this) {
 			audioSource.clip = GetAudio ();
 			audioSource.Play ();
-			audioSource.volume = MaxVol;
 		}
+
+		audioSource.volume = Options.MusicVolume;
 	}
 
 	public AudioClip GetAudio() {
@@ -49,7 +49,7 @@ public class Boombox : MonoBehaviour {
 			audioSource.Play ();
 			instance.transform.parent = null;
 			DontDestroyOnLoad (this);
-			audioSource.volume = MaxVol;
+			audioSource.volume = Options.MusicVolume;
 		}
 	}
 
@@ -81,7 +81,7 @@ public class Boombox : MonoBehaviour {
 		audioSource.Play ();
 
 		float t = 0.0f;
-		while (t < MaxVol) {
+		while (t < Options.MusicVolume) {
 			t += Time.deltaTime;
 			audioSource.volume = t;
 			yield return new WaitForSeconds(0.05f);
@@ -92,7 +92,7 @@ public class Boombox : MonoBehaviour {
 
 	protected IEnumerator FadeOut(System.Action<int> cb)
 	{
-		float t = MaxVol;
+		float t = Options.MusicVolume;
 		while (t > 0.0f) {
 			t -= Time.deltaTime * 2;
 			audioSource.volume = t;

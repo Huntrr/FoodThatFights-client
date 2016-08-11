@@ -16,8 +16,6 @@ public class CheeseController : PlayerController {
 
 	bool isSpecial = false;
 
-	AudioSource audioSource;
-
 	Rigidbody stringRb = null;
 
 	[Header("Movement")]
@@ -30,7 +28,7 @@ public class CheeseController : PlayerController {
 	protected override void Start() {
 		base.Start ();
 
-		audioSource = GetComponent<AudioSource> ();
+		
 		TLg = transform.Find ("TL").GetComponent<Grabber> ();
 		TLrb = TLg.GetComponent<Rigidbody> ();
 

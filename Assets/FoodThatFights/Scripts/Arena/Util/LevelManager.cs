@@ -16,7 +16,6 @@ public class LevelManager : MonoBehaviour
 
 	private GameObject stage;
 	private GameObject[] spawns;
-	private GameObject[] playerObjects;
 	private Camera theCamera;
 	private Camera mainCamera;
 
@@ -35,6 +34,8 @@ public class LevelManager : MonoBehaviour
 
 		// spawn level
 		stage = (GameObject)Instantiate (levelLoader.Load(State.level.slug));
+		Time.timeScale = 1f;
+
 		condLoader = stage.GetComponent<CondimentLoader>();
 
 		if (spawns == null) {
@@ -61,28 +62,30 @@ public class LevelManager : MonoBehaviour
 	IEnumerator SpawnPlayers() {
 		yield return new WaitForSeconds(0.3f);
 
-		playerObjects = new GameObject [State.players.Count];
-		int i = 0;
 		foreach (Player p in State.players.Values) {
+			SpawnPlayer(p, true);
+			yield return new WaitForSeconds(.75f);
+		}
+
+		timeRemaining = 60f * State.time;
+	}
+
+	public void SpawnPlayer(Player p, bool resetStats = true) {
 			p.stamina = 100;
 			p.maxStamina = 100;
-			p.lives = State.stock;
-			p.score = 0;
 
-			playerObjects [i] = (GameObject)Instantiate (charLoader.Load (p.slug));
-			PlayerController pc = playerObjects [i].GetComponent<PlayerController> ();
-			Debug.Log (pc);
+			if(resetStats) {
+				p.lives = State.stock;
+				p.score = 0;
+			}
+
+			GameObject go = (GameObject)Instantiate (charLoader.Load (p.slug));
+			PlayerController pc = go.GetComponent<PlayerController> ();
 			if (pc != null) {
 				pc.SetPlayer (p);
 				pc.SetCamera (theCamera);
 				pc.SetLevelManager (this);
 			}
-
-			i++;
-			yield return new WaitForSeconds(.75f);
-		}
-
-		timeRemaining = 60f * State.time;
 	}
 
 	void Update() {

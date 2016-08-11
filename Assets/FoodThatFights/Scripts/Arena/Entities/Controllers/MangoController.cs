@@ -5,7 +5,6 @@ public class MangoController : PlayerController {
 	Grabber grabber;
 
 	Grabber secondGrabber;
-	AudioSource audioSource;
 
 	bool isSpecial = false;
 	bool stoppedHeliNoise = true;
@@ -30,7 +29,6 @@ public class MangoController : PlayerController {
 
 	protected override void Start() {
 		base.Start ();
-		audioSource = GetComponent<AudioSource> ();
 		grabber = transform.Find ("Left").GetComponent<Grabber> ();
 
 		secondGrabber = transform.Find ("Right").GetComponent<Grabber> ();

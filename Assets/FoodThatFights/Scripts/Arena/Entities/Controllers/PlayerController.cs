@@ -54,6 +54,7 @@ public class PlayerController : MonoBehaviour {
 	protected float distToGround;
 
 	private LevelManager levelManager;
+	protected AudioSource audioSource;
 
 	public void SetLevelManager(LevelManager m) {
 		levelManager = m;
@@ -85,6 +86,9 @@ public class PlayerController : MonoBehaviour {
 		Debug.Log ("SPAWN PLAYER");
 		distToGround = GetComponent<Collider> ().bounds.extents.y;
 	
+		audioSource = GetComponent<AudioSource> ();
+		audioSource.volume = Options.SfxVolume;
+
 		rb = GetComponent<Rigidbody> ();
 
 		respawns = GameObject.FindGameObjectsWithTag ("Respawn");
@@ -134,17 +138,22 @@ public class PlayerController : MonoBehaviour {
 			}
 		} else {
 			if (respawnTimer <= 0) {
-				rb.isKinematic = true;
+				/*rb.isKinematic = true;
 				player.stamina = player.maxStamina;
 				transform.position = GetSpawn ();
 				Play ();
 				rb.MovePosition (GetSpawn ());
-				dead = false;
+				dead = false;*/
+				levelManager.SpawnPlayer(player, false);
+				Destroy(UIObj.gameObject);
+				Destroy(this.gameObject);
 			}
 		}
 	}
 		
 	protected virtual void Update() {
+		audioSource.volume = Options.SfxVolume;
+		
 		if (!dead && Time.timeScale > 0) {
 			if (player.knockout <= 0) {
 				player.AddStamina (REGEN_RATE * Time.deltaTime);

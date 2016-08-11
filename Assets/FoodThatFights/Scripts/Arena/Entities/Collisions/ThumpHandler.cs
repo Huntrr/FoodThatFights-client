@@ -13,6 +13,7 @@ public class ThumpHandler : MonoBehaviour {
 	// Use this for initialization
 	void Start () {
 		thumper = GetComponent<AudioSource> ();
+		thumper.volume = Options.SfxVolume;
 	}
 
 	AudioClip GetClip() {
@@ -33,6 +34,7 @@ public class ThumpHandler : MonoBehaviour {
 
 			// only play the noise if this is the faster collider
 			if (c.rigidbody == null || thisRb.velocity.magnitude > c.rigidbody.velocity.magnitude) {
+				thumper.volume = Options.SfxVolume;
 				float intensity = Mathf.Clamp (c.relativeVelocity.magnitude / MAX_VELOCITY, 0, 1);
 				thumper.PlayOneShot (GetClip (), intensity);
 			}

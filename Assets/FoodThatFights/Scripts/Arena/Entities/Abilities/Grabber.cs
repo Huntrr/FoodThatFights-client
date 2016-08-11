@@ -50,49 +50,51 @@ public class Grabber : MonoBehaviour
 
 			Joint[] joints = gameObject.GetComponents<Joint> ();
 			foreach (Rigidbody rb in grabees) {
-				bool hasJoint = false;
-				for (int i = 0; i < joints.Length; i++) {
-					if (joints [i].connectedBody.Equals (rb)) {
-						hasJoint = true;
+				if(rb != null) {
+					bool hasJoint = false;
+					for (int i = 0; i < joints.Length; i++) {
+						if (joints [i].connectedBody.Equals (rb)) {
+							hasJoint = true;
+						}
 					}
-				}
 
-				if(!hasJoint) {
-					ConfigurableJoint cj = gameObject.AddComponent<ConfigurableJoint> ();
-					cj.connectedBody = rb;
-					cj.anchor = new Vector3 (0, 0, 0);
-					cj.xMotion = ConfigurableJointMotion.Locked;
-					cj.yMotion = ConfigurableJointMotion.Locked;
-					cj.zMotion = ConfigurableJointMotion.Locked;
-					if (!rb.tag.Equals ("Stage") || !hinged) {
-						cj.angularXMotion = ConfigurableJointMotion.Locked;
-						cj.angularYMotion = ConfigurableJointMotion.Locked;
-						cj.angularZMotion = ConfigurableJointMotion.Locked;
-					} else if (limit > 0) {
-						cj.angularXMotion = ConfigurableJointMotion.Limited;
-						cj.angularYMotion = ConfigurableJointMotion.Limited;
-						cj.angularZMotion = ConfigurableJointMotion.Limited;
+					if(!hasJoint) {
+						ConfigurableJoint cj = gameObject.AddComponent<ConfigurableJoint> ();
+						cj.connectedBody = rb;
+						cj.anchor = new Vector3 (0, 0, 0);
+						cj.xMotion = ConfigurableJointMotion.Locked;
+						cj.yMotion = ConfigurableJointMotion.Locked;
+						cj.zMotion = ConfigurableJointMotion.Locked;
+						if (!rb.tag.Equals ("Stage") || !hinged) {
+							cj.angularXMotion = ConfigurableJointMotion.Locked;
+							cj.angularYMotion = ConfigurableJointMotion.Locked;
+							cj.angularZMotion = ConfigurableJointMotion.Locked;
+						} else if (limit > 0) {
+							cj.angularXMotion = ConfigurableJointMotion.Limited;
+							cj.angularYMotion = ConfigurableJointMotion.Limited;
+							cj.angularZMotion = ConfigurableJointMotion.Limited;
 
-						SoftJointLimit lim = new SoftJointLimit ();
-						lim.bounciness = 0.1f;
-						lim.limit = limit;
-						lim.contactDistance = 5;
+							SoftJointLimit lim = new SoftJointLimit ();
+							lim.bounciness = 0.1f;
+							lim.limit = limit;
+							lim.contactDistance = 5;
 
-						SoftJointLimit low = new SoftJointLimit ();
-						low.bounciness = 0.1f;
-						low.limit = -limit;
-						low.contactDistance = 5;
+							SoftJointLimit low = new SoftJointLimit ();
+							low.bounciness = 0.1f;
+							low.limit = -limit;
+							low.contactDistance = 5;
 
-						cj.lowAngularXLimit = low;
-						cj.highAngularXLimit = lim;
-						cj.angularZLimit = lim;
-						cj.angularYLimit = lim;
+							cj.lowAngularXLimit = low;
+							cj.highAngularXLimit = lim;
+							cj.angularZLimit = lim;
+							cj.angularYLimit = lim;
+						}
+						cj.projectionMode = JointProjectionMode.PositionAndRotation;
+						cj.projectionDistance = 0f;
+						grabbed.Add (cj);
+						thingsThatIAmGrabbing.Add(rb);
+						//GrabJointMaker.Configure (cj, rb);
 					}
-					cj.projectionMode = JointProjectionMode.PositionAndRotation;
-					cj.projectionDistance = 0f;
-					grabbed.Add (cj);
-					thingsThatIAmGrabbing.Add(rb);
-					//GrabJointMaker.Configure (cj, rb);
 				}
 
 			}

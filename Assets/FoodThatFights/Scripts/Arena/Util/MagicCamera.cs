@@ -16,6 +16,17 @@ public class MagicCamera : MonoBehaviour {
 	// Use this for initialization
 	void Start () {
 		cam = GetComponent<Camera> ();
+
+		// antialias and bloom?
+		UnityStandardAssets.ImageEffects.BloomOptimized bloom = GetComponent<UnityStandardAssets.ImageEffects.BloomOptimized>();
+		if(bloom != null) {
+			bloom.enabled = Options.Bloom;
+		} 
+
+		UnityStandardAssets.ImageEffects.Antialiasing antialias = GetComponent<UnityStandardAssets.ImageEffects.Antialiasing>();
+		if(antialias != null) {
+			antialias.enabled = Options.Antialiasing;
+		} 
 	}
 	
 	// Update is called once per frame

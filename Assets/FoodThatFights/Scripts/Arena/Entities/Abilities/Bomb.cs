@@ -9,6 +9,7 @@ public class Bomb : MonoBehaviour
 
 	void Start () {
 		audioSource = GetComponent<AudioSource>();
+		audioSource.volume = Options.SfxVolume;
 		ParticleSystem[] systems = GetComponentsInChildren<ParticleSystem>();
 
 		foreach (ParticleSystem system in systems)
@@ -20,6 +21,7 @@ public class Bomb : MonoBehaviour
 	}
 
 	public void Explode() {
+		audioSource.volume = Options.SfxVolume;
 		Color c = GetComponent<Renderer> ().material.color;
 		c.a = 0f;
 		GetComponent<Renderer> ().material.color = c;

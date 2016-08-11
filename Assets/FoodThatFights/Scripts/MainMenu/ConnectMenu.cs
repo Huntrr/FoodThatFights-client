@@ -7,6 +7,7 @@ public class ConnectMenu : MonoBehaviour {
 
 	public Canvas main;
 	public Canvas credits;
+	public Canvas options;
 
 	public void Start() {
 		GotoMain ();
@@ -22,11 +23,19 @@ public class ConnectMenu : MonoBehaviour {
 
 	public void GotoCredits() {
 		main.gameObject.SetActive (false);
+		options.gameObject.SetActive(false);
 		credits.gameObject.SetActive (true);
 	}
 
 	public void GotoMain() {
 		main.gameObject.SetActive (true);
+		options.gameObject.SetActive(false);
+		credits.gameObject.SetActive (false);
+	}
+
+	public void GotoOptions() {
+		main.gameObject.SetActive (false);
+		options.gameObject.SetActive(true);
 		credits.gameObject.SetActive (false);
 	}
 }
