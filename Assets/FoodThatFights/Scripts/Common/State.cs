@@ -28,6 +28,9 @@ public class State
 	public static LevelConstructor levelConstructor;
 	public static CharacterConstructor characterConstructor;
 
+	public static bool displayFPS = false;
+	public static bool displayHUD = true;
+
 
 	public static float GetDamagePercent() {
 		return ((float)damageRatio) / 100f;

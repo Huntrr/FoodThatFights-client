@@ -81,6 +81,10 @@ public class PlayerController : MonoBehaviour {
 		UIName.text = p.GetFormattedName();
 	}
 
+	public void SetDistToGround(float dist) {
+		distToGround = dist;
+	}
+
 	protected virtual void Start() {
 		camera = GameObject.FindGameObjectWithTag ("Camera").GetComponent<Camera> ();
 		Debug.Log ("SPAWN PLAYER");

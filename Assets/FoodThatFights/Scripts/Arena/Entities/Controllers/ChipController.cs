@@ -16,10 +16,29 @@ public class ChipController : PlayerController {
 	[Tooltip("A multiplier on the amount of force applied to the icecream sandwich grabbers on movement")]
 	public float FORCE_MULTIPLIER;
 
+	[Header("Special")]
+	[Tooltip("The amount of time each ice block lasts before melting")]
+	public float iceTimer;
+
+	[Tooltip("How far in front of Chip the ice should spawn")]
+	public float iceAmountForward;
+
+	[Tooltip("How far above the ground the ice should spawn")]
+	public float iceAmountUp;
+
+	[Tooltip("How quickly Chip can spawn more ice")]
+	public float timeBetweenIces;
+
+	[Header("Ability Prefabs")]
+	[Tooltip("The prefab for the ice that we spawn on Chip's special")]
+	public GameObject icePrefab;
+
+	private float timeTilNextIce = 0f;
 
 	protected override void Start() {
 		base.Start ();
 
+		
 		left = transform.Find ("Left").GetComponent<Grabber> ();
 		rbLeft = left.GetComponent<Rigidbody> ();
 
@@ -70,8 +89,23 @@ public class ChipController : PlayerController {
 			if (player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
 					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
+
+					timeTilNextIce -= Time.deltaTime;
+					if(timeTilNextIce <= 0) {
+						timeTilNextIce = timeBetweenIces;
+						Vector3 direction = this.rb.velocity;
+						Vector3 forward = Vector3.Cross(transform.right, Vector3.up);
+						Vector3 position = this.rb.position + (Vector3.down * (distToGround - iceAmountUp)) + (forward * iceAmountForward);
+						GameObject go = (GameObject) Instantiate(icePrefab, position, Quaternion.LookRotation(forward, Vector3.up));
+						go.GetComponent<Ice>().SetTimer(iceTimer);
+					}
+
 					isSpecial = true;
 				}
+			}
+
+			if(!isSpecial) {
+				timeTilNextIce = 0f;
 			}
 		}
 	}

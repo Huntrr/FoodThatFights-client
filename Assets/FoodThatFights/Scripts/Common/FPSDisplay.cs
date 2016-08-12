@@ -3,20 +3,19 @@
 public class FPSDisplay : MonoBehaviour
 {
 	float deltaTime = 0.0f;
-	bool display = false;
 
 	void Update()
 	{
 		deltaTime += (Time.deltaTime - deltaTime) * 0.1f;
 
 		if (Input.GetKeyDown (KeyCode.F)) {
-			display = !display;
+			State.displayFPS = !State.displayFPS;
 		}
 	}
 
 	void OnGUI()
 	{
-		if (display) {
+		if (State.displayFPS) {
 			int w = Screen.width, h = Screen.height;
 
 			GUIStyle style = new GUIStyle ();
