@@ -25,12 +25,41 @@ public class State
 	public static Random rnd = new Random();
 
 	public static Dictionary<String, Player> players = new Dictionary<string, Player>();
+	public static Dictionary<string, int> teamScores = new Dictionary<string, int>();
 	public static LevelConstructor levelConstructor;
 	public static CharacterConstructor characterConstructor;
 
 	public static bool displayFPS = false;
 	public static bool displayHUD = true;
 
+	public static void SetTeamScore(string team) {
+		if(teamScores.ContainsKey(team)) {
+			teamScores.Remove(team);
+		}
+
+		int val = 0;
+		foreach(Player p in players.Values) {
+			if(p.color == team) {
+				val += p.GetScore();
+			}
+		}
+
+		teamScores.Add(team, val);
+	}
+
+	public static int GetTeamScore(string team) {
+		int val = 0;
+		teamScores.TryGetValue(team, out val);
+		return val;
+	}
+
+	public static int GetPlayerOrTeamScore(Player p) {
+		if(State.teams && mode != GameMode.Deathmatch) {
+			return GetTeamScore(p.color);
+		} else {
+			return p.GetScore();
+		}
+	}
 
 	public static float GetDamagePercent() {
 		return ((float)damageRatio) / 100f;
@@ -52,7 +81,7 @@ public class State
 	}
 
 	public enum GameMode {
-		Deathmatch, CaptureTheBag, KingOfTheDill, Race
+		CatchTheKetchup, Deathmatch, KingOfTheDill, Race
 	}
 
 	public enum LevelSelection {

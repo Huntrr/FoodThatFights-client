@@ -13,7 +13,7 @@ public class Player
 	public float maxStamina = 100;
 	public float knockout = 0;
 	public int lives;
-	public int score;
+	private int score;
 	public string color;
 
 	public void AddStamina(float amnt) {
@@ -24,6 +24,21 @@ public class Player
 				knockout = State.rnd.Next (5, 12);
 			}
 		}
+	}
+
+	public void SetScore(int amnt) {
+		score = amnt;
+		if(State.teams) {
+			State.SetTeamScore(color);
+		}
+	}
+
+	public void AddScore(int amnt) {
+		SetScore(score + amnt);
+	}
+
+	public int GetScore() {
+		return score;
 	}
 
 	public Player (string name, string id, bool host, string color)

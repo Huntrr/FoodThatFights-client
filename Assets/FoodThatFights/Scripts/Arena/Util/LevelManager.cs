@@ -15,7 +15,6 @@ public class LevelManager : MonoBehaviour
 	public Text timeText;
 
 	private GameObject stage;
-	private GameObject[] spawns;
 	private Camera theCamera;
 	private Camera mainCamera;
 
@@ -24,6 +23,12 @@ public class LevelManager : MonoBehaviour
 	public EscapeLobby el;
 
 	private bool gameOver = false;
+
+	public GameObject ketchup;
+	public GameObject raceEnd;
+	public GameObject pickle;
+
+	public GameMode gameMode;
 
 	void Start () {
 		mainCamera = GameObject.FindGameObjectWithTag("MainCamera").GetComponent<Camera>();
@@ -39,10 +44,6 @@ public class LevelManager : MonoBehaviour
 
 		condLoader = stage.GetComponent<CondimentLoader>();
 
-		if (spawns == null) {
-			spawns = GameObject.FindGameObjectsWithTag ("Respawn");
-		}
-
 		if (State.condiments) {
 			condLoader.SpawnCondiments ();
 		}
@@ -51,6 +52,24 @@ public class LevelManager : MonoBehaviour
 		theCamera = GameObject.FindGameObjectWithTag ("Camera").GetComponent<Camera>();
 		mainCamera.enabled = false;
 		theCamera.enabled = true;
+
+		switch(State.mode) {
+			case State.GameMode.CatchTheKetchup:
+				gameMode = new KetchupCatcher(this, ketchup);
+				break;
+
+			case State.GameMode.KingOfTheDill:
+				gameMode = new KingOfTheDill(this, pickle);
+				break;
+
+			case State.GameMode.Race:
+				gameMode = new Race(this, raceEnd);
+				break;
+				
+			default:
+				gameMode = new GameMode(this);
+				break;
+		}
 
 		// instantiate players
 		StartCoroutine(SpawnPlayers());
@@ -77,7 +96,7 @@ public class LevelManager : MonoBehaviour
 
 			if(resetStats) {
 				p.lives = State.stock;
-				p.score = 0;
+				p.SetScore(0);
 			}
 
 			GameObject go = (GameObject)Instantiate (charLoader.Load (p.slug));
@@ -85,11 +104,12 @@ public class LevelManager : MonoBehaviour
 			if (pc != null) {
 				pc.SetPlayer (p);
 				pc.SetCamera (theCamera);
-				pc.SetLevelManager (this);
 			}
 	}
 
 	void Update() {
+		gameMode.Update();
+
 		if (Input.GetKeyDown(KeyCode.Space) && !gameOver)
 		{
 			if (Time.timeScale == 1)
@@ -106,7 +126,7 @@ public class LevelManager : MonoBehaviour
 			timeRemaining -= Time.deltaTime;
 
 			if (timeRemaining <= 0) {
-				EndGame ();
+				EndGameForReal ();
 			}
 		} else {
 			timeText.enabled = false;
@@ -137,9 +157,13 @@ public class LevelManager : MonoBehaviour
 	}
 
 	public int PlayersLeft() {
+		if(State.stock <= 0) {
+			return State.players.Count;
+		}
+
 		int numPlayers = 0;
 		foreach (Player p in State.players.Values) {
-			if (p.lives > 0) {
+			if (p.lives > 0 || State.stock <= 0) {
 				numPlayers++;
 			}
 		}
@@ -148,10 +172,9 @@ public class LevelManager : MonoBehaviour
 	}
 
 	public int TeamsLeft() {
-		int numPlayers = 0;
 		HashSet<string> teams = new HashSet<string>();
 		foreach (Player p in State.players.Values) {
-			if (p.lives > 0) {
+			if (p.lives > 0 || State.stock <= 0) {
 				teams.Add(p.color);
 			}
 		}
@@ -159,9 +182,17 @@ public class LevelManager : MonoBehaviour
 		return teams.Count;
 	}
 
+	public void EndGameForReal() {
+		if(gameOver) {
+			el.Back();
+		} else {
+			EndGame();
+		}
+	}
+
 	public void EndGame() {
 		if (gameOver) {
-			el.Back ();
+			//
 		} else {
 			gameOver = true;
 			timeText.enabled = true;
@@ -189,7 +220,9 @@ public class LevelManager : MonoBehaviour
 				State.lastLoser = GetLoser ();
 			}
 
-			State.lastWinner = winners [0];
+			if(winners != null && winners.Count > 0) {
+				State.lastWinner = winners [0];
+			}
 		}
 	}
 
@@ -198,12 +231,12 @@ public class LevelManager : MonoBehaviour
 		float highScore = float.NegativeInfinity;
 
 		foreach (Player p in State.players.Values) {
-			highScore = Math.Max (highScore, p.score);
+			highScore = Math.Max (highScore, State.GetPlayerOrTeamScore(p));
 		}
 
 		foreach (Player p in State.players.Values) {
-			if (p.lives > 0) {
-				if (p.score >= highScore) {
+			if (p.lives > 0 || State.mode != State.GameMode.Deathmatch || State.stock <= 0) {
+				if (State.GetPlayerOrTeamScore(p) >= highScore) {
 					winners.Add (p);
 				}
 			}
@@ -219,7 +252,7 @@ public class LevelManager : MonoBehaviour
 			if (loser == null) {
 				loser = p;
 			} else {
-				if (p.score < loser.score) {
+				if (p.GetScore() < loser.GetScore()) {
 					loser = p;
 				}
 			}

@@ -3,10 +3,10 @@
 public class KillPlayer : MonoBehaviour
 {
 	void OnTriggerEnter(Collider c) {
-		PlayerController pc = c.GetComponent<PlayerController> ();
+		Respawnable pc = c.GetComponent<Respawnable> ();
 
 		if (pc != null) {
-			pc.KillPlayer ();
+			pc.TriggerDeath ();
 		}
 	}
 }

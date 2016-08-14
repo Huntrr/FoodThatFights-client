@@ -63,6 +63,7 @@ public class Menu : MonoBehaviour {
 
 		UpdateLevels ();
 		UpdatePlayers ();
+		UpdateOptions();
 	}
 
 	bool NoHost() {
@@ -165,12 +166,16 @@ public class Menu : MonoBehaviour {
 			modeText.text = "Mode: DM";
 			break;
 
-		case State.GameMode.CaptureTheBag:
-			modeText.text = "Mode: CTB";
+		case State.GameMode.CatchTheKetchup:
+			modeText.text = "Mode: CTK";
 			break;
 
 		case State.GameMode.KingOfTheDill:
 			modeText.text = "Mode: KotD";
+			break;
+		
+		case State.GameMode.Race:
+			modeText.text = "Mode: Race";
 			break;
 		}
 
@@ -333,8 +338,8 @@ public class Menu : MonoBehaviour {
 				State.mode = State.GameMode.Deathmatch;
 				break;
 
-			case "ctf":
-				State.mode = State.GameMode.CaptureTheBag;
+			case "ketch":
+				State.mode = State.GameMode.CatchTheKetchup;
 				break;
 
 			case "koth":

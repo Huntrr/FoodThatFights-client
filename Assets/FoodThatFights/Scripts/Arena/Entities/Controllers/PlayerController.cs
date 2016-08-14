@@ -2,11 +2,14 @@
 using System.Collections;
 using UnityEngine.UI;
 
-public class PlayerController : MonoBehaviour {
+public class PlayerController : Respawnable {
 	[Header("UI")]
 	public Canvas UI;
 
 	[Header("Generic Player Settings")]
+	[Tooltip("The audioclip to play when jumping")]
+	public AudioClip jumpAudio;
+
 	[Tooltip("The rate (per second) at which stamina regenerates naturally")]
 	public float REGEN_RATE;
 
@@ -41,8 +44,6 @@ public class PlayerController : MonoBehaviour {
 	protected Player player;
 	protected PInput pi;
 
-	private GameObject[] respawns;
-
 	protected Rigidbody rb;
 
 	[HideInInspector]
@@ -53,11 +54,11 @@ public class PlayerController : MonoBehaviour {
 
 	protected float distToGround;
 
-	private LevelManager levelManager;
+	
 	protected AudioSource audioSource;
 
-	public void SetLevelManager(LevelManager m) {
-		levelManager = m;
+	public Player GetPlayer() {
+		return player;
 	}
 
 	public void SetCamera(Camera c) {
@@ -85,7 +86,9 @@ public class PlayerController : MonoBehaviour {
 		distToGround = dist;
 	}
 
-	protected virtual void Start() {
+	protected override void Start() {
+		base.Start();
+
 		camera = GameObject.FindGameObjectWithTag ("Camera").GetComponent<Camera> ();
 		Debug.Log ("SPAWN PLAYER");
 		distToGround = GetComponent<Collider> ().bounds.extents.y;
@@ -95,7 +98,6 @@ public class PlayerController : MonoBehaviour {
 
 		rb = GetComponent<Rigidbody> ();
 
-		respawns = GameObject.FindGameObjectsWithTag ("Respawn");
 		for (int i = 0; i < respawns.Length; i++) {
 			Color c = respawns [i].GetComponent<Renderer> ().material.color;
 			c.a = 0;
@@ -107,22 +109,21 @@ public class PlayerController : MonoBehaviour {
 		rb.isKinematic = false;
 	}
 
-	Vector3 GetSpawn() {
-		GameObject spawn = respawns [State.rnd.Next (0, respawns.Length)];
-		Vector3 localPoint = new Vector3 ();
-
-		Renderer rend = spawn.GetComponent<Renderer> ();
-		localPoint.x = rend.bounds.min.x + (rend.bounds.max.x - rend.bounds.min.x) * (float) State.rnd.NextDouble();
-		localPoint.y = rend.bounds.min.y + (rend.bounds.max.y - rend.bounds.min.y) * (float) State.rnd.NextDouble();
-		localPoint.z = spawn.transform.position.z;
-
-		Debug.Log ("SPAWN AT " + localPoint.ToString ());
-		return localPoint;
-	}
-
 	protected virtual void LateUpdate() {
 		if(!dead && Time.timeScale > 0) {
-			UILives.text = "\u2665" + player.lives;
+			string text = "";
+			if(State.stock > 0) {
+				text += "\u2665" + player.lives;
+			}
+			
+			if(State.mode != State.GameMode.Deathmatch && State.mode != State.GameMode.Race) {
+				if(!text.Equals("")) {
+					text += " | ";
+				}
+				text += player.GetScore() + "pts";
+			}
+			UILives.text = text;
+
 			UIStamina.value = (float)player.stamina / (float)player.maxStamina;
 			UIObj.transform.position = transform.position + Vector3.up * distToGround * 4;
 			if (camera != null) {
@@ -139,6 +140,10 @@ public class PlayerController : MonoBehaviour {
 			if (player.stamina >= JUMP_COST && pi.GetMagnitude() > 6 && IsGrounded()) {
 				rb.AddForce (new Vector3 (0, JUMP_STRENGTH, 0), ForceMode.Acceleration);
 				player.AddStamina (-JUMP_COST);
+
+				if(!audioSource.isPlaying && jumpAudio != null) {
+					audioSource.PlayOneShot(jumpAudio);
+				}
 			}
 		} else {
 			if (respawnTimer <= 0) {
@@ -190,13 +195,20 @@ public class PlayerController : MonoBehaviour {
 		return dead;
 	}
 
+	public override void TriggerDeath() {
+		KillPlayer();
+	}
+
 	public void KillPlayer() {
 		if (player != null && rb != null && !dead) {
 			player.lives -= 1;
-			player.score--;
+
+			if(State.mode == State.GameMode.Deathmatch) {
+				player.AddScore(-1);
+			}
 
 			dead = true;
-			if (player.lives <= 0) {
+			if (player.lives <= 0 && State.stock > 0) {
 				player.lives = 0;
 				totallyWasted = true;
 				gameObject.SetActive (false);
@@ -211,32 +223,21 @@ public class PlayerController : MonoBehaviour {
 			}
 
 			if (levelManager != null) {
-				if (levelManager.PlayersLeft () <= 1 || (levelManager.TeamsLeft() <= 1 && State.teams)) {
-					levelManager.EndGame ();
+				if(State.players.Count > 1) {
+					if (levelManager.PlayersLeft () <= 1 || (levelManager.TeamsLeft() <= 1 && State.teams)) {
+						levelManager.EndGame ();
+					}
+				} else {
+					if (levelManager.PlayersLeft () <= 0 || (levelManager.TeamsLeft() <= 0 && State.teams)) {
+						levelManager.EndGame ();
+					}
 				}
 			}
 		}
 	}
 
-	public void Freeze() {
-		KillVelocity(transform, true);
-	}
-
-	public void Play() {
-		KillVelocity (transform, false);
-	}
-
-	public void KillVelocity(Transform root, bool kinematic) {
-		Rigidbody rb = root.GetComponent<Rigidbody> ();
-		if (rb != null) {
-			rb.velocity = Vector3.zero;
-			rb.angularVelocity = Vector3.zero;
-			rb.isKinematic = kinematic;
-		}
-
-		foreach (Transform child in root) {
-			KillVelocity (child, kinematic);
-		}
+	public Vector3 GetPosition() {
+		return rb.position;
 	}
 		
 	public void ForceCorner(Rigidbody corner, Vector3 rotateAxis, float magnitude, float multiplier, float torqueMultiplier = 0) {
