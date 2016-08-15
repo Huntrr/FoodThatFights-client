@@ -87,6 +87,7 @@ public class LevelManager : MonoBehaviour
 			yield return new WaitForSeconds(.75f);
 		}
 
+		gameMode.AllCharactersLoaded();
 		timeRemaining = 60f * State.time;
 	}
 

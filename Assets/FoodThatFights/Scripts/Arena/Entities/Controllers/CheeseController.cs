@@ -25,6 +25,9 @@ public class CheeseController : PlayerController {
 	[Tooltip("A multiplier on the amount of speed applied in swinging when cheese string is active")]
 	public float SPECIAL_SPEED;
 
+	[Tooltip("The flat cost paid on the activation of cheese string")]
+	public float SPECIAL_COST;
+
 	[Header("Prefabs")]
 	public GameObject CheeseStringPrefab;
 
@@ -110,7 +113,7 @@ public class CheeseController : PlayerController {
 		UIObj.transform.position = transform.position + Vector3.up * 4f;
 	}
 
-	protected override void Update() {
+	public override void Update() {
 		base.Update ();
 		if (!dead && Time.timeScale > 0) {
 			if (player.stamina > 0) {
@@ -128,7 +131,7 @@ public class CheeseController : PlayerController {
 					if (stringRb == null) {
 						// make string!
 						audioSource.PlayOneShot(audioSource.clip);
-						player.AddStamina(SPECIAL_RATE); // subtract 15 on start of use
+						player.AddStamina(-SPECIAL_COST); // subtract 15 on start of use
 						RaycastHit[] hits;
 
 						float size = 300f;
@@ -166,6 +169,7 @@ public class CheeseController : PlayerController {
 						if (hitRb == null) {
 							cj.anchor = new Vector3 (0, 1, 0);
 						} else {
+							cj.anchor = new Vector3 (0, 1, 0);
 							cj.connectedBody = hitRb;
 						}
 

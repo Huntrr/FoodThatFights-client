@@ -29,6 +29,9 @@ public class ChipController : PlayerController {
 	[Tooltip("How quickly Chip can spawn more ice")]
 	public float timeBetweenIces;
 
+	[Tooltip("The flat cost to activate ice spawning")]
+	public float SPECIAL_COST;
+
 	[Header("Ability Prefabs")]
 	[Tooltip("The prefab for the ice that we spawn on Chip's special")]
 	public GameObject icePrefab;
@@ -76,7 +79,7 @@ public class ChipController : PlayerController {
 		}
 	}
 
-	protected override void Update() {
+	public override void Update() {
 		base.Update ();
 		if (!dead && Time.timeScale > 0) {
 			if(player.stamina > 0) {
@@ -85,10 +88,15 @@ public class ChipController : PlayerController {
 				}
 			}
 
+			bool wasSpecial = isSpecial;
 			isSpecial = false;
 			if (player.stamina > 0) {
 				if (pi.GetTouch (TouchPosition.CENTER)) {
-					player.AddStamina (SPECIAL_RATE * Time.deltaTime);
+					if(!wasSpecial) {
+						player.AddStamina(-SPECIAL_COST);
+					} else {
+						player.AddStamina (SPECIAL_RATE * Time.deltaTime);
+					}
 
 					timeTilNextIce -= Time.deltaTime;
 					if(timeTilNextIce <= 0) {

@@ -36,7 +36,8 @@ public class PInputAdjusted : PInput {
 
             float degree = clampedRotation / (PInput.MAX_ROTATION - PInput.MIN_ROTATION);
 
-            return Mathf.Pow(degree, 2) * Mathf.Sign(clampedRotation);
+            // output function
+            return LINEARITY * degree + ((1 - LINEARITY) * Mathf.Pow(degree, 3f));
         }
 	}
 }

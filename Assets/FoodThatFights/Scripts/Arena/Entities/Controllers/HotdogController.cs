@@ -86,7 +86,7 @@ public class HotdogController : PlayerController {
 		}
 	}
 
-	protected override void Update() {
+	public override void Update() {
 		base.Update ();
 		if (!dead && Time.timeScale > 0) {
 			if(player.stamina > 0) {

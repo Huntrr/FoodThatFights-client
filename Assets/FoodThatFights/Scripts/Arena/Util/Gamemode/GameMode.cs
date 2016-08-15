@@ -11,6 +11,10 @@ public class GameMode {
 
     }
 
+    public virtual void AllCharactersLoaded() {
+        
+    }
+
     public virtual GameObject[] GetSpawns() {
         return GameObject.FindGameObjectsWithTag ("Respawn");
     }

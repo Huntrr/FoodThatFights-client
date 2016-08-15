@@ -116,7 +116,7 @@ public class MangoController : PlayerController {
 		}
 	}
 
-	protected override void Update() {
+	public override void Update() {
 		base.Update();
 
 		if(!dead && Time.timeScale > 0) {

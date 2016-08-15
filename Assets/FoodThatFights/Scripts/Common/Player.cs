@@ -21,7 +21,7 @@ public class Player
 			stamina = Math.Min (maxStamina, Math.Max (0, stamina + amnt));
 
 			if (amnt < 0 && stamina == 0) {
-				knockout = State.rnd.Next (5, 12);
+				knockout = State.rnd.Next (4, 8);
 			}
 		}
 	}

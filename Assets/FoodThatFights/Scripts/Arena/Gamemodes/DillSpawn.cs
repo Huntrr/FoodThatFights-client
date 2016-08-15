@@ -17,7 +17,7 @@ public class DillSpawn : Respawnable {
         needUnfreeze = true;
     }
 
-    public void Update() {
+    public override void Update() {
         if(timer > 0) {
             timer -= Time.deltaTime;
         } else {

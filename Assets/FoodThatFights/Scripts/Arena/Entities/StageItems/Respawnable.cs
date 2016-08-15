@@ -6,6 +6,10 @@ public class Respawnable : MonoBehaviour {
     protected GameObject[] respawns;
 
     private bool readyToDie = false;
+
+	public const float MIN_Y = -500f;
+	public const float MAX_Y = 1000f;
+	public const float MAX_LATERAL = 5000f;
     
     protected virtual void Start() {
         levelManager = GameObject.Find("Scripts").GetComponent<LevelManager>();
@@ -25,6 +29,20 @@ public class Respawnable : MonoBehaviour {
             //Play();
         }
     }
+
+	public virtual void Update() {
+		Rigidbody rb = GetComponent<Rigidbody>();
+
+		if(rb != null) {
+			if(rb.position.y < MIN_Y || rb.position.y > MAX_Y) {
+				TriggerDeath();
+			}
+
+			if(Mathf.Abs(rb.position.x) > MAX_LATERAL || Mathf.Abs(rb.position.z) > MAX_LATERAL) {
+				TriggerDeath();
+			}
+		}
+	}
 
     public void Freeze() {
 		KillVelocity(transform, true);

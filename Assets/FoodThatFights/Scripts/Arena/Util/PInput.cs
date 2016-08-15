@@ -29,7 +29,8 @@ public class PInput
 	private float interval = 0f;
 
 	public const float MAX_ROTATION = 60f;
-	public const float MIN_ROTATION = 5f;
+	public const float MIN_ROTATION = 3.5f;
+	public const float LINEARITY = 0.65f; // 1 = totally linear control, 0 = totally cubic (0.3-0.4 is approximately square)
 
 	public void UpdateControls(JSONObject diff) {
 		for(int i = 0; i < diff.list.Count; i++){

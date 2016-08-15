@@ -21,6 +21,13 @@ public class ControllerHandler : MonoBehaviour {
 		});
 
 		socket.On ("CONTROLLER", OnSocketController);
+		socket.On("DEL PLAYER", socketDeletePlayer);
+	}
+
+	void socketDeletePlayer(SocketIOEvent e) {
+		Debug.Log("got DEL PLAYER: " + e.data);
+		string id = e.data.GetField("id").ToString().Trim('"');
+		State.players.Remove (id);
 	}
 	
 	// Update is called once per frame

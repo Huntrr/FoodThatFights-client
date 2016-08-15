@@ -33,6 +33,9 @@ public class PlayerController : Respawnable {
 	[Tooltip("The number of seconds it takes this character to revive after a death")]
 	public float RESPAWN_TIMER;
 
+	[Tooltip("How many seconds of invulnerability this character gets on recovery")]
+	public float RECOVERY_INVULNERABILITY;
+
 	protected Canvas UIObj = null;
 	private Text UIName;
 	private Text UILives;
@@ -53,6 +56,8 @@ public class PlayerController : Respawnable {
 	protected bool dead = false;
 
 	protected float distToGround;
+
+	protected float recovery = 0;
 
 	
 	protected AudioSource audioSource;
@@ -137,7 +142,8 @@ public class PlayerController : Respawnable {
 
 	protected virtual void FixedUpdate() {
 		if(!dead && Time.timeScale > 0) {
-			if (player.stamina >= JUMP_COST && pi.GetMagnitude() > 6 && IsGrounded()) {
+			// jump magnitude was 6 now 3.5
+			if (player.stamina >= JUMP_COST && pi.GetMagnitude() > 5f && IsGrounded()) {
 				rb.AddForce (new Vector3 (0, JUMP_STRENGTH, 0), ForceMode.Acceleration);
 				player.AddStamina (-JUMP_COST);
 
@@ -160,7 +166,8 @@ public class PlayerController : Respawnable {
 		}
 	}
 		
-	protected virtual void Update() {
+	public override void Update() {
+		base.Update();
 		audioSource.volume = Options.SfxVolume;
 		
 		if (!dead && Time.timeScale > 0) {
@@ -171,6 +178,7 @@ public class PlayerController : Respawnable {
 
 				if (player.knockout < 0) {
 					player.AddStamina (KNOCKOUT_REGEN);
+					recovery = RECOVERY_INVULNERABILITY;
 				}
 			}
 
@@ -184,6 +192,10 @@ public class PlayerController : Respawnable {
 			}
 		} else {
 			respawnTimer -= Time.deltaTime;
+		}
+
+		if(recovery > 0) {
+			recovery -= Time.deltaTime;
 		}
 	}
 
@@ -293,7 +305,7 @@ public class PlayerController : Respawnable {
 	}
 
 	public void TriggerCollision(Rigidbody thisRb, Collision c) {
-		if (!c.gameObject.CompareTag ("Bomb") && !IsGrabbing(c.rigidbody)) {
+		if (!c.gameObject.CompareTag ("Bomb") && !IsGrabbing(c.rigidbody) && recovery <= 0) {
 			// already guaranteed we need to take damage. figure out how much
 			float intensity = Mathf.Abs(c.rigidbody.velocity.magnitude - rb.velocity.magnitude) * 1.25f;
 
