@@ -1,6 +1,6 @@
 fileFormatVersion: 2
-guid: 715469433c34043dc96e83ec9f6937f1
-timeCreated: 1465574911
+guid: 227408b45945c460cba355a53338af91
+timeCreated: 1471295493
 licenseType: Free
 ModelImporter:
   serializedVersion: 19
@@ -12,9 +12,9 @@ ModelImporter:
     100008: Circle
     100010: Cube
     100012: Cube_001
-    100014: Cylinder
-    100016: Cylinder_001
-    100018: Cylinder_002
+    100014: Cylinder_001
+    100016: Cylinder_002
+    100018: Cylinder_004
     100020: //RootNode
     400000: BezierCircle
     400002: BezierCurve
@@ -23,9 +23,9 @@ ModelImporter:
     400008: Circle
     400010: Cube
     400012: Cube_001
-    400014: Cylinder
-    400016: Cylinder_001
-    400018: Cylinder_002
+    400014: Cylinder_001
+    400016: Cylinder_002
+    400018: Cylinder_004
     400020: //RootNode
     2300000: BezierCircle
     2300002: BezierCurve
@@ -34,9 +34,10 @@ ModelImporter:
     2300008: Circle
     2300010: Cube
     2300012: Cube_001
-    2300014: Cylinder
-    2300016: Cylinder_001
-    2300018: Cylinder_002
+    2300014: Cylinder_001
+    2300016: Cylinder_002
+    2300018: Cylinder_004
+    2300020: //RootNode
     3300000: BezierCircle
     3300002: BezierCurve
     3300004: BezierCurve_001
@@ -44,19 +45,20 @@ ModelImporter:
     3300008: Circle
     3300010: Cube
     3300012: Cube_001
-    3300014: Cylinder
-    3300016: Cylinder_001
-    3300018: Cylinder_002
-    4300000: Cube
-    4300002: BezierCircle
-    4300004: BezierCurve_002
-    4300006: Cylinder_001
-    4300008: Circle
-    4300010: BezierCurve_001
-    4300012: BezierCurve
-    4300014: Cylinder
-    4300016: Cylinder_002
-    4300018: Cube_001
+    3300014: Cylinder_001
+    3300016: Cylinder_002
+    3300018: Cylinder_004
+    3300020: //RootNode
+    4300000: Cylinder_001
+    4300002: Cylinder_004
+    4300004: Cube
+    4300006: BezierCircle
+    4300008: BezierCurve_002
+    4300010: Circle
+    4300012: BezierCurve_001
+    4300014: BezierCurve
+    4300016: Cube_001
+    4300018: Cylinder_002
     7400000: Default Take
     9500000: //RootNode
   materials:
