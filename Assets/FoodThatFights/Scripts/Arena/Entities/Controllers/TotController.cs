@@ -106,6 +106,8 @@ public class TotController : PlayerController {
 	}
 
 	public override void TriggerDeath() {
+		base.TriggerDeath();
+		
 		Destroy(TL.gameObject);
 		Destroy(TR.gameObject);
 		Destroy(BR.gameObject);
@@ -115,7 +117,7 @@ public class TotController : PlayerController {
 		TR = null;
 		BR = null;
 		BL = null;
-		base.TriggerDeath();
+		
 	}
 
 	void PlaceOrExplode(ref Bomb b, ref bool toggle, TouchPosition tp, Bomb prefab, float throwMultiplier) {

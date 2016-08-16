@@ -143,6 +143,7 @@ public class PlayerController : Respawnable {
 	protected virtual void FixedUpdate() {
 		if(!dead && Time.timeScale > 0) {
 			// jump magnitude was 6 now 3.5
+			//Debug.Log("MAGNITUDE: " + pi.GetMagnitude());
 			if (player.stamina >= JUMP_COST && pi.GetMagnitude() > 5f && IsGrounded()) {
 				rb.AddForce (new Vector3 (0, JUMP_STRENGTH, 0), ForceMode.Acceleration);
 				player.AddStamina (-JUMP_COST);

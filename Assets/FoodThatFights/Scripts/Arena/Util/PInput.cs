@@ -33,6 +33,7 @@ public class PInput
 	public const float LINEARITY = 0.65f; // 1 = totally linear control, 0 = totally cubic (0.3-0.4 is approximately square)
 
 	public void UpdateControls(JSONObject diff) {
+		//Debug.Log("GOT UPDATE: " + diff.ToString());
 		for(int i = 0; i < diff.list.Count; i++){
 			string key = (string)diff.keys[i];
 			JSONObject j = (JSONObject)diff.list[i];
