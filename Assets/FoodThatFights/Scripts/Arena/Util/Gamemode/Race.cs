@@ -4,6 +4,8 @@ public class Race : GameMode {
     GameObject raceEnd;
 
     public Race(LevelManager LM, GameObject raceEnd) : base(LM) {
+        SHOW_SCORE = false;
+        
         this.raceEnd = raceEnd;
         
         GameObject[] go = GameObject.FindGameObjectsWithTag("RaceEnd");

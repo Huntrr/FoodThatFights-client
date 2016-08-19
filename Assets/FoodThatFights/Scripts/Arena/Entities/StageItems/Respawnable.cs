@@ -7,16 +7,26 @@ public class Respawnable : MonoBehaviour {
 
     private bool readyToDie = false;
 
-	public const float MIN_Y = -500f;
-	public const float MAX_Y = 1000f;
-	public const float MAX_LATERAL = 5000f;
+	public float MIN_Y = -500f;
+	public float MAX_Y = 1000f;
+	public float MAX_LATERAL = 5000f;
     
     protected virtual void Start() {
         levelManager = GameObject.Find("Scripts").GetComponent<LevelManager>();
+	
         Debug.Log("LEVEL MANAGER: " + levelManager);
         respawns = levelManager.gameMode.GetSpawns();
         Debug.Log("SPAWNS: " + respawns);
         readyToDie = true;
+
+		LevelInfo li = levelManager.GetLevelInfo();
+		if(li != null) {
+			MIN_Y = li.minY;
+			MAX_Y = li.maxY;
+			MAX_LATERAL = li.maxXZ;
+
+			Debug.Log("Set miny: " + MIN_Y + " | maxy: " + MAX_Y + " | maxxz: " + MAX_LATERAL);
+		}
     }
 
     public virtual void TriggerDeath() {

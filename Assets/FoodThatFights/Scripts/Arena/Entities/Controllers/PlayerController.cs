@@ -121,7 +121,7 @@ public class PlayerController : Respawnable {
 				text += "\u2665" + player.lives;
 			}
 			
-			if(State.mode != State.GameMode.Deathmatch && State.mode != State.GameMode.Race) {
+			if(levelManager.gameMode.SHOW_SCORE) {
 				if(!text.Equals("")) {
 					text += " | ";
 				}
@@ -214,11 +214,8 @@ public class PlayerController : Respawnable {
 
 	public void KillPlayer() {
 		if (player != null && rb != null && !dead) {
+			levelManager.gameMode.OnPlayerDeath(this);
 			player.lives -= 1;
-
-			if(State.mode == State.GameMode.Deathmatch) {
-				player.AddScore(-1);
-			}
 
 			dead = true;
 			if (player.lives <= 0 && State.stock > 0) {

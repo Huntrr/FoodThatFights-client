@@ -14,6 +14,15 @@ public class LevelInfo : MonoBehaviour {
 	[Tooltip("The maximum number of condiments to spawn in the level")]
 	public int maximumCondiments;
 
+	[Tooltip("The height of the kill plane in the positive y direction")]
+	public int minY;
+
+	[Tooltip("The height of the kill plane in the negative y direction")]
+	public int maxY;
+
+	[Tooltip("The distance of the kill plane in the x and z directions")]
+	public int maxXZ;
+
 	
 	public JSONObject GetJSON() {
 		Dictionary<string, string> dict = new Dictionary<string, string>();

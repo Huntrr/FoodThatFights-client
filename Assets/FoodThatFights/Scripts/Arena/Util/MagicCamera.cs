@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public class MagicCamera : MonoBehaviour {
 	Camera cam;
-	float PAN_SPEED = 3f; // speed at which camera pans. 1 is slow. this is multiplier
+	float PAN_SPEED = 20f; // speed at which camera pans. 1 is slow. this is multiplier
 	float PAN_THRESHHOLD = 0f; // if magnitude of movement is below this threshold, camera won't pan (to stop motion sickness?)
 
 	float ZOOM_SPEED = 0.4f;
@@ -33,6 +33,12 @@ public class MagicCamera : MonoBehaviour {
 			blur.enabled = Options.Blur;
 		} 
 	}
+
+	bool IsInFrontOfThis(GameObject go) {
+		Vector3 lookAtVector = go.transform.position - transform.position;
+
+		return Vector3.Dot(lookAtVector, transform.forward) > 0;
+	}
 	
 	// Update is called once per frame
 	void LateUpdate () {
@@ -42,7 +48,7 @@ public class MagicCamera : MonoBehaviour {
 		foreach(GameObject go in gos)
 		{
 			PlayerController pc = go.GetComponent<PlayerController> ();
-			if (pc != null && !pc.IsDead())
+			if (pc != null && !pc.IsDead() && IsInFrontOfThis(go))
 				livingPlayers.Add (go);
 		}
 
@@ -55,8 +61,11 @@ public class MagicCamera : MonoBehaviour {
 			Rect bounds = GetExtremes (WorldToScreenCoords(GetPositions(gos)));
 			Ray sptr = cam.ScreenPointToRay (bounds.center);
 
-			Vector3 motion = Vector3.ProjectOnPlane (sptr.direction, transform.forward) * PAN_SPEED;
+			Vector3 direction = Vector3.ProjectOnPlane(sptr.direction, transform.forward);
+			float magnitude = direction.magnitude;
+			Vector3 motion = direction.normalized * (magnitude * magnitude) * PAN_SPEED;
 			if(motion.magnitude > PAN_THRESHHOLD) {
+				//Debug.Log(motion.magnitude);
 				transform.position = transform.position + motion;
 			}
 

@@ -22,3 +22,4 @@
 "Now in color!"
 "Not technicolor!"
 "Bring your friends!"
+"Does a lot more than crash"

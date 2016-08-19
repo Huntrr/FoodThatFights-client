@@ -65,6 +65,10 @@ public class LevelManager : MonoBehaviour
 			case State.GameMode.Race:
 				gameMode = new Race(this, raceEnd);
 				break;
+			
+			case State.GameMode.Deathmatch:
+				gameMode = new Deathmatch(this);
+				break;
 				
 			default:
 				gameMode = new GameMode(this);
@@ -77,6 +81,14 @@ public class LevelManager : MonoBehaviour
 		timeRemaining = 60f * State.time;
 
 		winnerText.enabled = false;
+	}
+
+	public LevelInfo GetLevelInfo() {
+		if(stage != null) {
+			return stage.GetComponent<LevelInfo>();
+		}
+
+		return null;
 	}
 
 	IEnumerator SpawnPlayers() {
@@ -236,7 +248,7 @@ public class LevelManager : MonoBehaviour
 		}
 
 		foreach (Player p in State.players.Values) {
-			if (p.lives > 0 || State.mode != State.GameMode.Deathmatch || State.stock <= 0) {
+			if (p.lives > 0 || gameMode.COUNT_DEAD_PLAYER_SCORES || State.stock <= 0) {
 				if (State.GetPlayerOrTeamScore(p) >= highScore) {
 					winners.Add (p);
 				}

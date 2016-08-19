@@ -107,17 +107,26 @@ public class TotController : PlayerController {
 
 	public override void TriggerDeath() {
 		base.TriggerDeath();
-		
-		Destroy(TL.gameObject);
-		Destroy(TR.gameObject);
-		Destroy(BR.gameObject);
-		Destroy(BL.gameObject);
 
-		TL = null;
-		TR = null;
-		BR = null;
-		BL = null;
-		
+		if(TL != null) {
+			Destroy(TL.gameObject);
+			TL = null;
+		}
+
+		if(TR != null) {
+			Destroy(TR.gameObject);
+			TR = null;
+		}
+
+		if(BR != null) {
+			Destroy(BR.gameObject);
+			BR = null;
+		}
+
+		if(BL != null) {
+			Destroy(BL.gameObject);
+			BL = null;
+		}
 	}
 
 	void PlaceOrExplode(ref Bomb b, ref bool toggle, TouchPosition tp, Bomb prefab, float throwMultiplier) {
