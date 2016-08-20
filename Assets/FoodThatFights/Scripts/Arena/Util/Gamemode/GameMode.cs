@@ -5,6 +5,7 @@ public class GameMode {
 
     public bool SHOW_SCORE = true;
     public bool COUNT_DEAD_PLAYER_SCORES = true;
+	public bool TEAM_SCORING = true;
 
     public GameMode(LevelManager LM) {
         this.LM = LM;

@@ -11,7 +11,7 @@ public class State
 	public static bool teams = false;
 	public static int stock = 3;
 	public static int time = 0;
-	public static GameMode mode = GameMode.Deathmatch;
+	public static GameModeInfo mode;
 	public static int damageRatio = 100;
 	public static bool condiments = true;
 	public static LevelSelection levelSelection = LevelSelection.HOST_PICKS;
@@ -28,6 +28,7 @@ public class State
 	public static Dictionary<string, int> teamScores = new Dictionary<string, int>();
 	public static LevelConstructor levelConstructor;
 	public static CharacterConstructor characterConstructor;
+	public static GameModeConstructor gameModeConstructor;
 
 	public static bool displayFPS = false;
 	public static bool displayHUD = true;
@@ -53,8 +54,8 @@ public class State
 		return val;
 	}
 
-	public static int GetPlayerOrTeamScore(Player p) {
-		if(State.teams && mode != GameMode.Deathmatch) {
+	public static int GetPlayerOrTeamScore(Player p, GameMode g) {
+		if(State.teams && g.TEAM_SCORING) {
 			return GetTeamScore(p.color);
 		} else {
 			return p.GetScore();
@@ -72,16 +73,20 @@ public class State
 		}
 	}
 
+	public static void SetGameModeConstructor(GameModeConstructor c) {
+		gameModeConstructor = c;
+
+		if(gameModeConstructor.modes.Length > 0) {
+			mode = gameModeConstructor.modes [0];
+		}
+	}
+
 	public static void SetCharacterConstructor(CharacterConstructor c) {
 		characterConstructor = c;
 	}
 
 	public static void Reset() {
 		players = new Dictionary<string, Player>();
-	}
-
-	public enum GameMode {
-		CatchTheKetchup, Deathmatch, KingOfTheDill, Race
 	}
 
 	public enum LevelSelection {
@@ -151,5 +156,20 @@ public class State
 			data ["id"] = id;
 			socket.Emit ("WHISPER", new JSONObject (data));
 		}
+
+		// then gamemodes
+		foreach(GameModeInfo l in gameModeConstructor.modes) {
+			Dictionary<string, string> data = new Dictionary<string, string>();
+			data ["type"] = "NEW MODE";
+			data ["name"] = l.niceName;
+			data ["abbreviation"] = l.abbrevName;
+			data ["slug"] = l.slug;
+			data ["id"] = id;
+			socket.Emit ("WHISPER", new JSONObject (data));
+		}
+
+		clearCommand["type"] = "DONE DATA";
+		clearCommand["id"] = id;
+		socket.Emit("WHISPER", new JSONObject(clearCommand));
 	}
 }

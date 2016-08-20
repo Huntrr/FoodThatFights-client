@@ -24,10 +24,6 @@ public class LevelManager : MonoBehaviour
 
 	private bool gameOver = false;
 
-	public GameObject ketchup;
-	public GameObject raceEnd;
-	public GameObject pickle;
-
 	public GameMode gameMode;
 
 	void Start () {
@@ -53,27 +49,8 @@ public class LevelManager : MonoBehaviour
 		mainCamera.enabled = false;
 		theCamera.enabled = true;
 
-		switch(State.mode) {
-			case State.GameMode.CatchTheKetchup:
-				gameMode = new KetchupCatcher(this, ketchup);
-				break;
-
-			case State.GameMode.KingOfTheDill:
-				gameMode = new KingOfTheDill(this, pickle);
-				break;
-
-			case State.GameMode.Race:
-				gameMode = new Race(this, raceEnd);
-				break;
-			
-			case State.GameMode.Deathmatch:
-				gameMode = new Deathmatch(this);
-				break;
-				
-			default:
-				gameMode = new GameMode(this);
-				break;
-		}
+		Debug.Log("Starting with gamemode: " + State.mode.niceName);
+		gameMode = State.mode.InstantiateGameMode (this);
 
 		// instantiate players
 		StartCoroutine(SpawnPlayers());
@@ -244,12 +221,12 @@ public class LevelManager : MonoBehaviour
 		float highScore = float.NegativeInfinity;
 
 		foreach (Player p in State.players.Values) {
-			highScore = Math.Max (highScore, State.GetPlayerOrTeamScore(p));
+			highScore = Math.Max (highScore, State.GetPlayerOrTeamScore(p, gameMode));
 		}
 
 		foreach (Player p in State.players.Values) {
 			if (p.lives > 0 || gameMode.COUNT_DEAD_PLAYER_SCORES || State.stock <= 0) {
-				if (State.GetPlayerOrTeamScore(p) >= highScore) {
+				if (State.GetPlayerOrTeamScore(p, gameMode) >= highScore) {
 					winners.Add (p);
 				}
 			}

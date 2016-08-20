@@ -161,23 +161,7 @@ public class Menu : MonoBehaviour {
 	void UpdateOptions() {
 		teamsText.text = "Teams: " + (State.teams ? "ON" : "OFF");
 		stockText.text = "Stock: " + (State.stock < 1 ? "\u221E" : Convert.ToString(State.stock));
-		switch(State.mode) {
-		case State.GameMode.Deathmatch:
-			modeText.text = "Mode: DM";
-			break;
-
-		case State.GameMode.CatchTheKetchup:
-			modeText.text = "Mode: CTK";
-			break;
-
-		case State.GameMode.KingOfTheDill:
-			modeText.text = "Mode: KotD";
-			break;
-		
-		case State.GameMode.Race:
-			modeText.text = "Mode: Race";
-			break;
-		}
+		modeText.text = "Mode: " + State.mode.abbrevName;
 
 		gravityText.text = "Grav: " + (State.gravity.ToString()) + "cm/s^2";
 
@@ -333,24 +317,7 @@ public class Menu : MonoBehaviour {
 			break;
 
 		case "mode":
-			switch (value) {
-			case "dm":
-				State.mode = State.GameMode.Deathmatch;
-				break;
-
-			case "ketch":
-				State.mode = State.GameMode.CatchTheKetchup;
-				break;
-
-			case "koth":
-				State.mode = State.GameMode.KingOfTheDill;
-				break;
-			
-			case "race":
-				State.mode = State.GameMode.Race;
-				break;
-			}
-
+			State.mode = State.gameModeConstructor.GetInfo (value);
 			break;
 
 		case "damageRatio":
