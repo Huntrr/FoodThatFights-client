@@ -6,10 +6,10 @@ public class MagicCamera : MonoBehaviour {
 	float PAN_SPEED = 20f; // speed at which camera pans. 1 is slow. this is multiplier
 	float PAN_THRESHHOLD = 0f; // if magnitude of movement is below this threshold, camera won't pan (to stop motion sickness?)
 
-	float ZOOM_SPEED = 0.4f;
+	float ZOOM_SPEED = .8f;
 	float ZOOM_THRESHOLD = 1.05f;
-	float ZOOM_MAX_SPEED = 0.65f;
-	float ZOOM_PADDING = 65f; // # of pixels to add to width on each side of screen
+	float ZOOM_MAX_SPEED = 7.0f;
+	float ZOOM_PADDING = 150f; // # of pixels to add to width on each side of screen
 	float ZOOM_MIN = 30f; // min fov
 	float ZOOM_MAX = 90f; // max fov
 
@@ -77,11 +77,11 @@ public class MagicCamera : MonoBehaviour {
 
 			if (amnt > 1) {
 				// zoom out
-				zoom = 1 * amnt * ZOOM_SPEED;
+				zoom = 1 * amnt * amnt * ZOOM_SPEED;
 			} else {
 				// zoom in
 				amnt = 1 / amnt;
-				zoom = -1 * amnt * ZOOM_SPEED;
+				zoom = -1 * amnt * amnt * ZOOM_SPEED;
 			}
 
 			if (amnt > ZOOM_THRESHOLD) {
